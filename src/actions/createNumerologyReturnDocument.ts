@@ -43,7 +43,7 @@ export async function createNumerologyReturnDocument({
 
   let pdf = await getConfiguredPdf();
 
-  pdf = await createDocumentCover(pdf, 'fullMap');
+  pdf = await createDocumentCover(pdf, 'fullMap', { locale, fullName });
   pdf = await createIntroductionPage(pdf, locale);
   pdf = await createMainPage({ pdf, fullName, birthday, locale });
 

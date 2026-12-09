@@ -249,7 +249,7 @@ export function BookingProvider({
                   tServices('personalityNumber'),
                   tServices('currentYearForecast'),
                 ],
-                icon: <BookIcon className="h-6 w-6 text-purple-500" />,
+                icon: <BookIcon className="h-6 w-6 text-brand" />,
               };
             case 'personal-reading':
               return {
@@ -260,7 +260,7 @@ export function BookingProvider({
                   tServices('allLifeMapFeatures'),
                   tServices('ninetyMinuteConsultation'),
                 ],
-                icon: <StarIcon className="h-6 w-6 text-indigo-500" />,
+                icon: <StarIcon className="h-6 w-6 text-brand" />,
               };
             case 'relationship-compatibility':
               return {
@@ -275,7 +275,7 @@ export function BookingProvider({
                   tServices('relationshipForecast'),
                   tServices('ninetyMinuteJointConsultation'),
                 ],
-                icon: <HeartIcon className="h-6 w-6 text-pink-500" />,
+                icon: <HeartIcon className="h-6 w-6 text-brand" />,
               };
             case 'business-numerology':
               return {
@@ -290,7 +290,7 @@ export function BookingProvider({
                   tServices('growthOpportunity'),
                   tServices('oneHundredTwentyMinuteConsultation'),
                 ],
-                icon: <GlobeIcon className="h-6 w-6 text-blue-500" />,
+                icon: <GlobeIcon className="h-6 w-6 text-brand" />,
               };
             default:
               return null;

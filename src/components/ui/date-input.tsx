@@ -94,7 +94,7 @@ export function DateInput({ onSelect, setError, clearError }: DateInputProps) {
           <Button
             variant={'outline'}
             className={cn(
-              'absolute top-[50%] right-0 translate-y-[-50%] rounded-l-none bg-transparent font-normal',
+              'border-input absolute top-0 right-0 h-12 min-h-0 w-12 rounded-l-none border-0 border-l bg-transparent px-0 font-normal',
               !date && 'text-muted-foreground',
             )}
           >

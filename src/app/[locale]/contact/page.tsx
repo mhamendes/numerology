@@ -9,8 +9,8 @@ import { toast } from 'sonner';
 import { z } from 'zod';
 
 import { sendEmail } from '@/actions/email/sendEmail';
+import { Band, PageShell } from '@/components/brand/page-shell';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
 import {
   Dialog,
   DialogContent,
@@ -75,22 +75,16 @@ export default function Contact() {
   }
 
   return (
-    <div className="w-full">
-      <div className="mx-auto max-w-7xl">
-        <div className="mb-12 text-center">
-          <h2 className="mb-4 text-3xl font-bold text-indigo-800 md:text-4xl dark:text-indigo-300">
-            {t('contactUs')}
-          </h2>
-          <p className="mx-auto max-w-3xl text-lg text-gray-600 dark:text-gray-300">
-            {t('contactDescription')}
-          </p>
-        </div>
-
-        <div className="mb-16 grid grid-cols-1 gap-12 md:grid-cols-2">
-          <div>
-            <h3 className="mb-6 text-2xl font-semibold text-indigo-700 dark:text-indigo-400">
-              {t('sendMessage')}
-            </h3>
+    <PageShell
+      title={t('contactUs')}
+      lead={t('contactDescription')}
+      image="16-orientacao"
+      bare
+    >
+      <Band>
+        <div className="grid-12 gap-y-14">
+          <div className="col-span-full lg:col-span-5">
+            <h2 className="mb-8 text-display-sm">{t('sendMessage')}</h2>
             <Form {...form}>
               <form
                 onSubmit={form.handleSubmit(onSubmit)}
@@ -150,7 +144,7 @@ export default function Contact() {
                       <FormLabel>{t('message')}</FormLabel>
                       <FormControl>
                         <Textarea
-                          className="mb-1 min-h-[100px] border-indigo-200 focus:ring-indigo-500 dark:border-indigo-800"
+                          className="mb-1"
                           placeholder={t('enterYourMessage')}
                           {...field}
                         />
@@ -159,94 +153,56 @@ export default function Contact() {
                     </FormItem>
                   )}
                 />
-                <Button
-                  type="submit"
-                  isLoading={isLoading}
-                  className="w-full bg-indigo-600 text-white hover:bg-indigo-700"
-                >
+                <Button type="submit" isLoading={isLoading} className="w-full">
                   {t('sendMessageBtn')}
                 </Button>
               </form>
             </Form>
           </div>
 
-          <div>
-            <h3 className="mb-6 text-2xl font-semibold text-indigo-700 dark:text-indigo-400">
-              {t('contactInformation')}
-            </h3>
-            <div className="space-y-6">
-              <Card className="border border-indigo-100 dark:border-indigo-900">
-                <CardContent className="p-6">
-                  <div className="flex items-start">
-                    <div className="mr-4 rounded-full bg-indigo-100 p-3 dark:bg-indigo-900/30">
-                      <MailIcon className="h-6 w-6 text-indigo-600 dark:text-indigo-400" />
-                    </div>
-                    <div>
-                      <h4 className="mb-1 font-semibold text-indigo-700 dark:text-indigo-400">
-                        {t('emailUs')}
-                      </h4>
-                      <p className="text-gray-600 dark:text-gray-300">
-                        {CONTACT_EMAIL}
-                      </p>
-                      <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
-                        {t('emailResponse')}
-                      </p>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-
-              <Card className="border border-indigo-100 dark:border-indigo-900">
-                <CardContent className="p-6">
-                  <div className="flex items-start">
-                    <div className="mr-4 rounded-full bg-indigo-100 p-3 dark:bg-indigo-900/30">
-                      <PhoneIcon className="h-6 w-6 text-indigo-600 dark:text-indigo-400" />
-                    </div>
-                    <div>
-                      <h4 className="mb-1 font-semibold text-indigo-700 dark:text-indigo-400">
-                        {t('callUs')}
-                      </h4>
-                      <p className="text-gray-600 dark:text-gray-300">
-                        {PHONE_NUMBER}
-                      </p>
-                      <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
-                        {t('callHours')}
-                      </p>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-
-              <Card className="border border-indigo-100 dark:border-indigo-900">
-                <CardContent className="p-6">
-                  <div className="flex items-start">
-                    <div className="mr-4 rounded-full bg-indigo-100 p-3 dark:bg-indigo-900/30">
-                      <MapPinIcon className="h-6 w-6 text-indigo-600 dark:text-indigo-400" />
-                    </div>
-                    <div>
-                      <h4 className="mb-1 font-semibold text-indigo-700 dark:text-indigo-400">
-                        {t('visitUs')}
-                      </h4>
-                      <p className="text-gray-600 dark:text-gray-300">
-                        {JOINED_BRAND_ADDRESS}
-                      </p>
-                      <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
-                        {t('byAppointment')}
-                      </p>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-            </div>
+          <div className="col-span-full lg:col-span-6 lg:col-start-7">
+            <h2 className="mb-8 text-display-sm">{t('contactInformation')}</h2>
+            <ul className="flex flex-col gap-8">
+              {[
+                {
+                  icon: MailIcon,
+                  label: t('emailUs'),
+                  value: CONTACT_EMAIL,
+                  note: t('emailResponse'),
+                },
+                {
+                  icon: PhoneIcon,
+                  label: t('callUs'),
+                  value: PHONE_NUMBER,
+                  note: t('callHours'),
+                },
+                {
+                  icon: MapPinIcon,
+                  label: t('visitUs'),
+                  value: JOINED_BRAND_ADDRESS,
+                  note: t('byAppointment'),
+                },
+              ].map((item) => (
+                <li key={item.label} className="border-brand border-t-2 pt-6">
+                  <p className="label mb-3 flex items-center gap-2">
+                    <item.icon className="size-4" aria-hidden="true" />
+                    {item.label}
+                  </p>
+                  <p className="subhead">{item.value}</p>
+                  <p className="text-muted-foreground text-body-sm mt-2">
+                    {item.note}
+                  </p>
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
-      </div>
-
+      </Band>
       <SuccessModal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
       />
-    </div>
+    </PageShell>
   );
 }
 
@@ -262,18 +218,15 @@ function SuccessModal({ isOpen, onClose }: SuccessModalProps) {
       <DialogContent>
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <CheckIcon className="h-8 w-8 text-green-600 dark:text-green-400" />
+            <CheckIcon className="h-8 w-8 text-brand" />
             {t('success.title')}
           </DialogTitle>
           <DialogDescription>
             <div className="flex flex-col gap-2">
-              <p className="mb-6 text-gray-600 dark:text-gray-300">
+              <p className="mb-6 text-muted-foreground">
                 {t('success.description')}
               </p>
-              <Button
-                onClick={onClose}
-                className="w-full bg-indigo-600 text-white hover:bg-indigo-700"
-              >
+              <Button onClick={onClose} className="w-full">
                 {t('success.closebutton')}
               </Button>
             </div>

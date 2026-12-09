@@ -1,160 +1,157 @@
 'use client';
 
-import { CheckIcon } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import React from 'react';
 
+import { SectionHeading } from '@/components/brand/section-heading';
 import { Button } from '@/components/ui/button';
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card';
+import { Link } from '@/i18n/navigation';
+import { cn } from '@/lib/utils';
 
 import { useBooking } from '../[locale]/booking/(components)/context';
 
-export function ServicesSection() {
+/** How many features a row lists before "+ n" on the compact (home) version. */
+const COMPACT_FEATURES = 4;
+
+/**
+ * The services as a price list: one row per service across the 12 columns
+ * (what it is · what it includes · price · action), closed by the custom
+ * request row. `compact` shortens the feature list so the whole section fits
+ * one screen; the services page shows every feature.
+ */
+export function ServicesSection({
+  hideHeading = false,
+  compact = false,
+}: {
+  hideHeading?: boolean;
+  compact?: boolean;
+}) {
   const t = useTranslations('services');
+  const tHeader = useTranslations('header');
   const { products } = useBooking();
 
-  // Services are now defined inside the component to access the t function
-
-  // Reorder services to make Life Map first
+  // Life Map first.
   const orderedServices = [...products].sort((a, b) => {
     if (a.title === t('lifeMap')) return -1;
     if (b.title === t('lifeMap')) return 1;
     return 0;
   });
 
+  const ROW = 'grid-12 border-border items-start gap-y-5 border-t py-6 lg:py-7';
+
   return (
-    <section className="bg-indigo-50 px-4 dark:bg-gray-900">
-      <div className="mx-auto max-w-7xl">
-        <div className="mb-16 text-center">
-          <h2 className="mb-4 text-3xl font-bold text-indigo-800 md:text-4xl dark:text-indigo-300">
-            {t('ourNumerologyServices')}
-          </h2>
-          <p className="mx-auto max-w-3xl text-lg text-gray-600 dark:text-gray-300">
-            {t('servicesDescription')}
-          </p>
-        </div>
+    <div>
+      {hideHeading ? null : (
+        <SectionHeading
+          title={t('ourNumerologyServices')}
+          lead={t('servicesDescription')}
+          className={compact ? 'mb-8 md:mb-10' : undefined}
+        />
+      )}
 
-        <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:auto-cols-fr lg:grid-flow-col">
-          {orderedServices.map((service, index) => (
-            <Card
-              key={index}
-              className={`relative overflow-hidden ${
-                service.popular
-                  ? 'border-indigo-400 shadow-lg dark:border-indigo-500'
-                  : 'border-gray-200 dark:border-gray-700'
-              }`}
-              id={`nzi12j_${index}`}
-            >
-              {service.popular && (
-                <div className="absolute top-0 right-0" id={`tqec8a_${index}`}>
-                  <div
-                    className="rounded-bl-lg bg-indigo-600 px-4 py-1 text-xs font-semibold text-white"
-                    id={`ppd2zf_${index}`}
-                  >
-                    {t('mostPopular')}
-                  </div>
-                </div>
-              )}
+      <ul>
+        {orderedServices.map((service, index) => {
+          const shown = compact
+            ? service.features.slice(0, COMPACT_FEATURES)
+            : service.features;
+          const hidden = service.features.length - shown.length;
 
-              <CardHeader id={`wdqywt_${index}`}>
-                <div className="mb-2 flex items-center" id={`a2a86f_${index}`}>
-                  {service.icon}
-                  <CardTitle className="ml-2 text-xl" id={`fet957_${index}`}>
-                    {service.title}
-                  </CardTitle>
-                </div>
-                <CardDescription id={`be4veh_${index}`}>
-                  {service.description}
-                </CardDescription>
-              </CardHeader>
-              <CardContent id={`cunpd1_${index}`}>
-                <div className="mb-6" id={`454msx_${index}`}>
-                  {service.maxInstallments && service.installmentsPrice ? (
-                    <div className="flex flex-col">
-                      <span className="items-baseline font-normal text-gray-600 dark:text-gray-400">
-                        {t.rich('installmentPrice', {
-                          installmentsPrice: service.installmentsPrice,
-                          maxInstallments: service.maxInstallments,
-                          big: (chunks) => (
-                            <span className="text-3xl font-bold text-indigo-700 dark:text-indigo-400">
-                              {chunks}
-                            </span>
-                          ),
-                        })}
-                      </span>
-                      <span className="text-gray-500 dark:text-gray-400">
-                        {t('fullPrice', {
-                          price: service.price,
-                        })}
-                      </span>
-                    </div>
-                  ) : (
-                    <span className="text-3xl font-bold text-indigo-700 dark:text-indigo-400">
-                      {service.price}
-                    </span>
+          return (
+            <li key={service.id} className={ROW}>
+              <div className="col-span-full lg:col-span-4">
+                <p
+                  className={cn(
+                    'label mb-2',
+                    !service.popular && 'text-muted-foreground',
                   )}
-                </div>
-                <ul className="mb-8 space-y-3" id={`qjhhx8_${index}`}>
-                  {service.features.map((feature, idx) => (
-                    <li
-                      key={idx}
-                      className="flex items-start"
-                      id={`hpkh85_${idx}`}
-                    >
-                      <CheckIcon
-                        className="mt-0.5 mr-2 h-5 w-5 flex-shrink-0 text-green-500"
-                        id={`sk5f32_${idx}`}
-                      />
-
-                      <span
-                        className="text-gray-600 dark:text-gray-300"
-                        id={`isrkhk_${idx}`}
-                      >
-                        {feature}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-                <Button
-                  className={`w-full ${
-                    service.popular
-                      ? 'bg-indigo-600 text-white hover:bg-indigo-700'
-                      : 'border border-indigo-600 bg-white text-indigo-600 hover:bg-gray-50 dark:border-indigo-500 dark:bg-gray-800 dark:text-indigo-400 dark:hover:bg-gray-700'
-                  }`}
-                  to={`/booking?productId=${service.id}`}
-                  id={`pyggwy_${index}`}
                 >
-                  {service.title === t('lifeMap')
-                    ? t('calculateNow')
-                    : t('bookNow')}
-                </Button>
-              </CardContent>
-            </Card>
-          ))}
-        </div>
+                  {String(index + 1).padStart(2, '0')}°
+                  {service.popular ? ` · ${t('mostPopular')}` : null}
+                </p>
+                <h3 className="mb-2">{service.title}</h3>
+                <p className="text-muted-foreground text-body-sm">
+                  {service.description}
+                </p>
+              </div>
 
-        <div className="mt-16 text-center">
-          <h3 className="mb-4 text-2xl font-semibold text-indigo-800 dark:text-indigo-300">
-            {t('needCustom')}
-          </h3>
-          <p className="mx-auto mb-6 max-w-2xl text-gray-600 dark:text-gray-300">
+              <p className="text-body-sm col-span-full lg:col-span-4 lg:col-start-5 lg:pt-7">
+                {shown.map((feature, idx) => (
+                  <React.Fragment key={feature}>
+                    {idx > 0 ? (
+                      <span className="text-brand" aria-hidden="true">
+                        {' · '}
+                      </span>
+                    ) : null}
+                    {feature}
+                  </React.Fragment>
+                ))}
+                {hidden > 0 ? (
+                  <>
+                    <span className="text-brand" aria-hidden="true">
+                      {' · '}
+                    </span>
+                    <Link
+                      href="/services"
+                      className="text-brand underline-offset-4 hover:underline"
+                    >
+                      +{hidden}
+                    </Link>
+                  </>
+                ) : null}
+              </p>
+
+              <div className="col-span-2 lg:col-start-9 lg:pt-5">
+                {service.maxInstallments && service.installmentsPrice ? (
+                  <>
+                    <p className="text-muted-foreground text-body-sm whitespace-nowrap">
+                      {t.rich('installmentPrice', {
+                        installmentsPrice: service.installmentsPrice,
+                        maxInstallments: service.maxInstallments,
+                        big: (chunks) => (
+                          <span className="font-display text-display-sm text-foreground ml-1">
+                            {chunks}
+                          </span>
+                        ),
+                      })}
+                    </p>
+                    <p className="text-muted-foreground text-body-sm whitespace-nowrap">
+                      {t('fullPrice', { price: service.price })}
+                    </p>
+                  </>
+                ) : (
+                  <p className="font-display text-display-sm">
+                    {service.price}
+                  </p>
+                )}
+              </div>
+
+              <Button
+                className="col-span-2 lg:col-start-11 lg:mt-5"
+                variant={service.popular ? 'default' : 'outline'}
+                to={`/booking?productId=${service.id}`}
+              >
+                {service.title === t('lifeMap')
+                  ? t('calculateNow')
+                  : t('bookNow')}
+              </Button>
+            </li>
+          );
+        })}
+
+        <li className={cn(ROW, 'border-b')}>
+          <h3 className="col-span-full lg:col-span-4">{t('needCustom')}</h3>
+          <p className="text-muted-foreground text-body-sm col-span-full lg:col-span-6 lg:col-start-5">
             {t('customDescription')}
           </p>
           <Button
             variant="outline"
-            className="border-indigo-600 text-indigo-600 hover:bg-indigo-50 dark:border-indigo-400 dark:text-indigo-400 dark:hover:bg-indigo-950"
             to="/contact"
+            className="col-span-full sm:col-span-2 lg:col-start-11"
           >
-            {t('contactCustom')}
+            {tHeader('contact')}
           </Button>
-        </div>
-      </div>
-    </section>
+        </li>
+      </ul>
+    </div>
   );
 }

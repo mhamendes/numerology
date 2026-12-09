@@ -89,12 +89,9 @@ export function HeroSectionForm() {
   }
 
   return (
-    <div className="lg:w-1/2 lg:pl-12">
-      <Card className="border border-indigo-100 bg-white/90 shadow-xl backdrop-blur-sm dark:border-indigo-900 dark:bg-gray-800/90">
+    <div>
+      <Card>
         <CardContent className="p-6 md:p-8">
-          <h3 className="mb-6 text-center text-2xl font-semibold text-indigo-800 dark:text-indigo-300">
-            {t('calculateLifePath')}
-          </h3>
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
               <FormField
@@ -157,15 +154,13 @@ export function HeroSectionForm() {
               <Button
                 type="submit"
                 isLoading={isLoading}
-                className="w-full bg-indigo-600 py-5 text-white hover:bg-indigo-700"
+                size="lg"
+                className="w-full"
               >
                 {t('revealNumbers')}
               </Button>
             </form>
           </Form>
-          <p className="mt-4 text-center text-sm text-gray-500 dark:text-gray-400">
-            {t('discoverDestiny')}
-          </p>
         </CardContent>
       </Card>
       <SuccessModal
@@ -188,17 +183,14 @@ function SuccessModal({ isOpen, onClose }: SuccessModalProps) {
       <DialogContent>
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <CheckIcon className="h-8 w-8 text-green-600 dark:text-green-400" />
+            <CheckIcon className="h-8 w-8 text-brand" />
             {t('title')}
           </DialogTitle>
           <div className="flex flex-col gap-2">
-            <DialogDescription className="mb-6 text-gray-600 dark:text-gray-300">
+            <DialogDescription className="mb-6 text-muted-foreground">
               {t('description')}
             </DialogDescription>
-            <Button
-              className="w-full bg-indigo-600 text-white hover:bg-indigo-700"
-              to="/booking"
-            >
+            <Button className="w-full" to="/booking">
               {t('button')}
             </Button>
           </div>

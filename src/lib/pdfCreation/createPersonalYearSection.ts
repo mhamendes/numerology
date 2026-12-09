@@ -3,14 +3,7 @@ import { jsPDF } from 'jspdf';
 import { getPersonalYears } from '@/lib/numerology/numbers';
 import { OneToNineNumbers } from '@/lib/numerology/types';
 
-import {
-  createTitle,
-  NEW_PAGE_START_HEIGHT,
-  PALETTE,
-  START_HEIGHT,
-  START_WIDTH,
-  TOP_MARGIN,
-} from './base';
+import { createTitle, flowHeading, flowText, TYPE } from './base';
 
 type TextItem = {
   title: string;
@@ -50,26 +43,9 @@ export async function createPersonalYearSection({
     ).default as typeof personalDatesExtraContentBase) ??
     personalDatesExtraContentBase;
 
-  pdf = await createTitle({
-    pdf,
-    title: title,
-    startHeight: NEW_PAGE_START_HEIGHT,
-  });
+  pdf = await createTitle({ pdf, title, painting: 'personalYears' });
 
-  pdf.autoTable({
-    head: [[text.description]],
-    startY: (pdf.lastAutoTable.finalY ?? 0) + 10,
-    headStyles: {
-      cellPadding: 1,
-      textColor: PALETTE.black,
-      font: 'CenturyGothic',
-      fontStyle: 'normal',
-      fontSize: 10,
-    },
-    theme: 'plain',
-    tableWidth: 180,
-    margin: { top: TOP_MARGIN },
-  });
+  flowText(pdf, text.description, { style: TYPE.lead, gapAfter: 6 });
 
   for (let i = 0; i < results.length; i++) {
     const result = results[i];
@@ -79,101 +55,20 @@ export async function createPersonalYearSection({
       continue;
     }
 
-    pdf.autoTable({
-      head: [
-        [
-          personalDatesExtraContent.period
-            .replace('{{start}}', result.start)
-            .replace('{{endText}}', result.end),
-        ],
-      ],
-      startY: (pdf.lastAutoTable.finalY ?? START_HEIGHT) + 2,
-      headStyles: {
-        cellPadding: 1,
-        textColor: PALETTE.purple,
-        font: 'CenturyGothic',
-        fontSize: 14,
-        fontStyle: 'normal',
-      },
-      theme: 'plain',
-      tableWidth: 180,
-      margin: { top: TOP_MARGIN },
+    flowHeading(pdf, item.title, {
+      railFigure: `${result.number}`,
+      eyebrow: personalDatesExtraContent.period
+        .replace('{{start}}', result.start)
+        .replace('{{endText}}', result.end),
     });
-
-    pdf.autoTable({
-      head: [[item.title]],
-      startY: pdf.lastAutoTable.finalY ?? START_HEIGHT,
-      headStyles: {
-        cellPadding: 1,
-        textColor: PALETTE.purple,
-        font: 'CenturyGothic',
-        fontSize: 14,
-        fontStyle: 'normal',
-      },
-      theme: 'plain',
-      tableWidth: 180,
-      margin: { top: TOP_MARGIN },
-    });
-
-    pdf.autoTable({
-      head: [[item.data]],
-      startY: (pdf.lastAutoTable.finalY ?? START_HEIGHT) + 2,
-      headStyles: {
-        cellPadding: 1,
-        textColor: PALETTE.black,
-        font: 'CenturyGothic',
-        fontStyle: 'normal',
-        fontSize: 10,
-      },
-      pageBreak: 'auto',
-      theme: 'plain',
-      tableWidth: 180,
-      margin: { top: TOP_MARGIN },
-    });
+    flowText(pdf, item.data);
 
     if (item.orientation) {
-      pdf.autoTable({
-        head: [[`${personalDatesExtraContent.orientation}:`]],
-        startY: (pdf.lastAutoTable.finalY ?? START_HEIGHT) + 2,
-        headStyles: {
-          cellPadding: 1,
-          textColor: PALETTE.black,
-          font: 'CenturyGothic',
-          fontStyle: 'bold',
-          fontSize: 10,
-        },
-        pageBreak: 'auto',
-        theme: 'plain',
-        tableWidth: 180,
-        margin: { top: TOP_MARGIN },
-      });
-
-      pdf.autoTable({
-        head: [[item.orientation]],
-        startY: (pdf.lastAutoTable.finalY ?? START_HEIGHT) + 2,
-        headStyles: {
-          cellPadding: 1,
-          textColor: PALETTE.black,
-          font: 'CenturyGothic',
-          fontStyle: 'normal',
-          fontSize: 10,
-        },
-        pageBreak: 'auto',
-        theme: 'plain',
-        tableWidth: 180,
-        margin: { top: TOP_MARGIN },
+      flowText(pdf, item.orientation, {
+        railLabel: personalDatesExtraContent.orientation,
       });
     }
   }
-
-  pdf.setDrawColor(PALETTE.purple);
-  pdf.setLineWidth(0.7);
-  pdf.line(
-    START_WIDTH,
-    (pdf.lastAutoTable.finalY ?? START_HEIGHT) + 5,
-    190,
-    (pdf.lastAutoTable.finalY ?? START_HEIGHT) + 5,
-  );
 
   return pdf;
 }

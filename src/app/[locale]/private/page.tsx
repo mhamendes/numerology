@@ -76,8 +76,8 @@ export default function InternalPage() {
   }
 
   return (
-    <div className="flex w-full justify-center">
-      <Card className="border border-indigo-100 bg-white/90 shadow-xl backdrop-blur-sm dark:border-indigo-900 dark:bg-gray-800/90">
+    <div className="flex w-full justify-center px-5 py-16">
+      <Card>
         <CardContent className="h-full p-6 md:p-8">
           <Form {...form}>
             <form
@@ -146,7 +146,8 @@ export default function InternalPage() {
               <Button
                 type="submit"
                 isLoading={isLoading}
-                className="w-full bg-indigo-600 py-5 text-white hover:bg-indigo-700"
+                size="lg"
+                className="w-full"
               >
                 {tForm('submit')}
               </Button>

@@ -1,10 +1,26 @@
 import { getDate } from 'date-fns';
 import { jsPDF } from 'jspdf';
-import { UserOptions } from 'jspdf-autotable';
 
 import { getNumerologyResponse } from '@/actions/getNumerologyResponse';
 
-import { PALETTE, START_HEIGHT, START_WIDTH } from './base';
+import {
+  addPage,
+  colX,
+  CONTENT,
+  drawLines,
+  flowText,
+  getY,
+  hairline,
+  macron,
+  moveY,
+  PALETTE,
+  resize,
+  setY,
+  spanW,
+  textWidth,
+  TYPE,
+  wrapText,
+} from './base';
 
 type CreateReportArgs = {
   pdf: jsPDF;
@@ -28,97 +44,88 @@ export async function createReport({
     ((await import(`src/assets/documents/${locale}/reportExtraContent.json`))
       .default as typeof reportExtraContentBase) ?? reportExtraContentBase;
 
-  pdf.addPage();
+  const ascensionDegreeBase = (
+    await import(`src/assets/documents/pt-br/19-ascensionDegree.json`)
+  ).default;
+  const ascensionDegree =
+    ((await import(`src/assets/documents/${locale}/19-ascensionDegree.json`))
+      .default as typeof ascensionDegreeBase) ?? ascensionDegreeBase;
 
-  pdf.setTextColor(PALETTE.black);
-  pdf.setFont('CenturyGothic', 'normal');
-  pdf.setFontSize(22);
+  const favorableColorsBase = (
+    await import(`src/assets/documents/pt-br/20-favorableColors.json`)
+  ).default;
+  const favorableColors =
+    ((await import(`src/assets/documents/${locale}/20-favorableColors.json`))
+      .default as typeof favorableColorsBase) ?? favorableColorsBase;
 
-  pdf.text(fullName.toUpperCase(), START_WIDTH, START_HEIGHT);
+  addPage(pdf);
 
-  pdf.setFontSize(12);
-  pdf.text(
-    reportExtraContent.birthday.replace(
-      '{{birthday}}',
-      birthday.toLocaleDateString(locale),
-    ),
-    START_WIDTH,
-    START_HEIGHT + 10,
+  // Heading: macron, label, name, birth date.
+  let y = getY(pdf);
+  macron(pdf, CONTENT.left, y);
+  y = drawLines(
+    pdf,
+    [reportExtraContent.reportTitle],
+    CONTENT.left,
+    y + 5.4,
+    TYPE.label,
+    PALETTE.paper.brand,
   );
+  y = drawLines(
+    pdf,
+    wrapText(pdf, fullName, TYPE.title, CONTENT.width),
+    CONTENT.left,
+    y + 2,
+    TYPE.title,
+    PALETTE.paper.foreground,
+  );
+  y = drawLines(
+    pdf,
+    [
+      reportExtraContent.birthday.replace(
+        '{{birthday}}',
+        birthday.toLocaleDateString(locale),
+      ),
+    ],
+    CONTENT.left,
+    y + 2,
+    TYPE.body,
+    PALETTE.paper.muted,
+  );
+  setY(pdf, y + 9);
 
-  pdf.setTextColor(PALETTE.purple);
-  pdf.setFontSize(14);
-  pdf.text(reportExtraContent.reportTitle, START_WIDTH, START_HEIGHT + 20);
-
-  const tableStyle: UserOptions = {
-    headStyles: {
-      fillColor: PALETTE.lightPurple,
-      textColor: PALETTE.black,
-      halign: 'center',
-      valign: 'middle',
-      font: 'CenturyGothic',
-      fontStyle: 'normal',
-      fontSize: 14,
-      cellWidth: 45,
-    },
-    bodyStyles: {
-      textColor: PALETTE.purple,
-      fillColor: PALETTE.lightPurple,
-      halign: 'center',
-      valign: 'middle',
-      font: 'CenturyGothic',
-      fontStyle: 'normal',
-      fontSize: 18,
-      cellWidth: 45,
-    },
-    theme: 'plain',
-    tableWidth: 180,
-  } as const;
-
-  pdf.setTextColor(PALETTE.black);
-  pdf.autoTable({
-    head: reportExtraContent.head1,
-    body: [
-      [
+  // Number tiles: four per row, three columns each.
+  const tileRows: { labels: string[]; values: (string | number)[] }[] = [
+    {
+      labels: reportExtraContent.head1[0],
+      values: [
         numerologyResponse.motivationNumber,
         numerologyResponse.impressionNumber,
         numerologyResponse.expressionNumber,
         getDate(birthday),
       ],
-    ],
-    startY: START_HEIGHT + 25,
-    ...tableStyle,
-  });
-  pdf.autoTable({
-    head: reportExtraContent.head2,
-    body: [
-      [
+    },
+    {
+      labels: reportExtraContent.head2[0],
+      values: [
         numerologyResponse.psychicNumber,
         numerologyResponse.destinyNumber,
         numerologyResponse.missionNumber,
         numerologyResponse.hiddenTalentNumber,
       ],
-    ],
-    startY: START_HEIGHT + 45,
-    ...tableStyle,
-  });
-  pdf.autoTable({
-    head: reportExtraContent.head3,
-    body: [
-      [
+    },
+    {
+      labels: reportExtraContent.head3[0],
+      values: [
         numerologyResponse.karmicLessons.join(', '),
         numerologyResponse.karmicDebts.join(', '),
         numerologyResponse.hiddenTendencies.join(', '),
         numerologyResponse.subconsciousResponse,
       ],
-    ],
-    startY: START_HEIGHT + 65,
-    ...tableStyle,
-  });
-  pdf.autoTable({
-    head: reportExtraContent.head4,
-    body: [
-      [
+    },
+    {
+      labels: reportExtraContent.head4[0],
+      values: [
         reportExtraContent.head4FirstRow
           .replace(
             '{{firstEnergyNumber}}',
@@ -161,88 +168,112 @@ export async function createReport({
           ),
         numerologyResponse.personalYears[0].number,
       ],
-    ],
-    startY: START_HEIGHT + 90,
-    ...tableStyle,
+    },
+  ];
+
+  for (const row of tileRows) {
+    drawTileRow(pdf, row.labels, row.values.map(String));
+  }
+  hairline(pdf, CONTENT.left, CONTENT.right, getY(pdf));
+  moveY(pdf, 9);
+
+  // Notes: label in the rail, text in the text column.
+  const notes = [
+    {
+      label: reportExtraContent.ascensionDegree,
+      text: ascensionDegree.items[numerologyResponse.ascensionDegree].data,
+    },
+    {
+      label: reportExtraContent.favorableColors,
+      text: reportExtraContent.favorableColorsDescription.replace(
+        '{{favorableColors}}',
+        favorableColors.items[numerologyResponse.favorableColors].data,
+      ),
+    },
+    {
+      label: reportExtraContent.favorableDays,
+      text: numerologyResponse.favorableDays.join(' - '),
+    },
+    {
+      label: reportExtraContent.more,
+      text: reportExtraContent.moreDescription,
+    },
+  ];
+  for (const note of notes) {
+    flowText(pdf, note.text, { railLabel: note.label, gapAfter: 5 });
+  }
+
+  return pdf;
+}
+
+const TILE = {
+  columns: 3,
+  paddingTop: 3.2,
+  /** Room for a label that wraps to two lines. */
+  labelHeight: TYPE.label.leading * 2,
+  gap: 1.5,
+  paddingBottom: 4.5,
+} as const;
+
+/**
+ * A row of four number tiles on the grid: hairline, small uppercase label,
+ * large figure. A value with several lines ("1º - 5\n2º - 7") is set as a
+ * short list instead.
+ */
+function drawTileRow(pdf: jsPDF, labels: string[], values: string[]) {
+  const top = getY(pdf);
+  const width = spanW(TILE.columns);
+  // Values stop one gutter short of the next tile.
+  const valueWidth = width - 4;
+  const valueTop = top + TILE.paddingTop + TILE.labelHeight + TILE.gap;
+  let valueHeight: number = TYPE.figure.leading;
+
+  hairline(pdf, CONTENT.left, CONTENT.right, top);
+
+  values.forEach((value, index) => {
+    const x = colX(1 + index * TILE.columns);
+    drawLines(
+      pdf,
+      wrapText(pdf, labels[index] ?? '', TYPE.label, width).slice(0, 2),
+      x,
+      top + TILE.paddingTop,
+      TYPE.label,
+      PALETTE.paper.brand,
+    );
+
+    const lines = value.split('\n').filter((line) => line.trim());
+    if (lines.length > 1) {
+      const bottom = drawLines(
+        pdf,
+        lines,
+        x,
+        valueTop,
+        TYPE.lead,
+        PALETTE.paper.foreground,
+      );
+      valueHeight = Math.max(valueHeight, bottom - valueTop);
+      return;
+    }
+
+    if (!value.trim()) {
+      drawLines(pdf, ['–'], x, valueTop, TYPE.figure, PALETTE.paper.border);
+      return;
+    }
+
+    // A long list of numbers is set smaller so that it stays in its tile.
+    let style = TYPE.figure;
+    while (style.size > 11 && textWidth(pdf, value, style) > valueWidth) {
+      style = resize(style, style.size - 1);
+    }
+    drawLines(
+      pdf,
+      wrapText(pdf, value, style, valueWidth),
+      x,
+      valueTop + (TYPE.figure.leading - style.leading) / 2,
+      style,
+      PALETTE.paper.foreground,
+    );
   });
 
-  pdf.setFont('CenturyGothic', 'normal');
-
-  pdf.setTextColor(PALETTE.purple);
-  pdf.setFontSize(14);
-  pdf.text(reportExtraContent.ascensionDegree, START_WIDTH, START_HEIGHT + 150);
-
-  const ascensionDegreeBase = (
-    await import(`src/assets/documents/pt-br/19-ascensionDegree.json`)
-  ).default;
-  const ascensionDegree =
-    ((await import(`src/assets/documents/${locale}/19-ascensionDegree.json`))
-      .default as typeof ascensionDegreeBase) ?? ascensionDegreeBase;
-
-  pdf.setTextColor(PALETTE.black);
-  pdf.setFontSize(12);
-  pdf.text(
-    ascensionDegree.items[numerologyResponse.ascensionDegree].data,
-    START_WIDTH,
-    START_HEIGHT + 157,
-    {
-      maxWidth: 180,
-    },
-  );
-
-  pdf.setTextColor(PALETTE.purple);
-  pdf.setFontSize(14);
-  pdf.text(reportExtraContent.favorableColors, START_WIDTH, START_HEIGHT + 172);
-
-  const favorableColorsBase = (
-    await import(`src/assets/documents/pt-br/20-favorableColors.json`)
-  ).default;
-  const favorableColors =
-    ((await import(`src/assets/documents/${locale}/20-favorableColors.json`))
-      .default as typeof favorableColorsBase) ?? favorableColorsBase;
-
-  pdf.setTextColor(PALETTE.black);
-  pdf.setFontSize(12);
-  pdf.text(
-    reportExtraContent.favorableColorsDescription.replace(
-      '{{favorableColors}}',
-      favorableColors.items[numerologyResponse.favorableColors].data,
-    ),
-    START_WIDTH,
-    START_HEIGHT + 179,
-    {
-      maxWidth: 180,
-    },
-  );
-
-  pdf.setTextColor(PALETTE.purple);
-  pdf.setFontSize(14);
-  pdf.text(reportExtraContent.favorableDays, START_WIDTH, START_HEIGHT + 194);
-
-  pdf.setTextColor(PALETTE.black);
-  pdf.setFontSize(12);
-  pdf.text(
-    numerologyResponse.favorableDays.join(' - '),
-    START_WIDTH,
-    START_HEIGHT + 201,
-    {
-      maxWidth: 180,
-    },
-  );
-
-  pdf.setTextColor(PALETTE.purple);
-  pdf.setFontSize(14);
-  pdf.text(reportExtraContent.more, START_WIDTH, START_HEIGHT + 211);
-
-  pdf.setTextColor(PALETTE.black);
-  pdf.setFontSize(12);
-  pdf.text(
-    reportExtraContent.moreDescription,
-    START_WIDTH,
-    START_HEIGHT + 218,
-    {
-      maxWidth: 180,
-    },
-  );
-  return pdf;
+  setY(pdf, valueTop + valueHeight + TILE.paddingBottom);
 }

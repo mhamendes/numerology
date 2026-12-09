@@ -30,18 +30,15 @@ export default function GlobalError({
           <div className="mx-auto w-4xl max-w-4xl">
             <Card className="text-center">
               <CardHeader>
-                <CardTitle className="text-2xl">ERROR</CardTitle>
+                <CardTitle className="font-display text-display-sm font-normal uppercase">
+                  ERROR
+                </CardTitle>
               </CardHeader>
               <CardContent>
-                <CardDescription className="mb-6 text-gray-600 dark:text-gray-300">
+                <CardDescription className="mb-6 text-muted-foreground">
                   Something went wrong. Please try again.
                 </CardDescription>
-                <Button
-                  className="bg-indigo-600 text-white hover:bg-indigo-700"
-                  onClick={reset}
-                >
-                  Try again
-                </Button>
+                <Button onClick={reset}>Try again</Button>
               </CardContent>
             </Card>
           </div>

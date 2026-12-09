@@ -1,107 +1,135 @@
-import { SparklesIcon, StarIcon } from 'lucide-react';
+import Image from 'next/image';
 import { getTranslations } from 'next-intl/server';
 import React from 'react';
 
 import { HeroSection } from '(components)/hero-section';
+import { HeroSectionForm } from '(components)/hero-section-form';
 import { ServicesSection } from '(components)/services-section';
-import QA from '@/app/[locale]/qa/page';
-import Testimonials from '@/app/[locale]/testimonials/page';
+import { FaqList } from '@/app/[locale]/qa/faq-list';
+import { TestimonialList } from '@/app/[locale]/testimonials/testimonial-list';
+import {
+  LifeMapBuyButton,
+  LifeMapPrice,
+} from '@/components/brand/life-map-offer';
+import { NumbersCarousel } from '@/components/brand/numbers-carousel';
+import { SectionHeading } from '@/components/brand/section-heading';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
+
+const SECTION = 'wrap py-16 md:py-28';
 
 export default async function Home() {
   const t = await getTranslations('home');
+  const tHero = await getTranslations('hero');
+  const tHeader = await getTranslations('header');
+  const tQa = await getTranslations('qa');
+  const tTestimonials = await getTranslations('testimonials');
+  const tNumbers = await getTranslations('numbers');
 
   return (
     <div className="w-full">
       <HeroSection />
 
-      {/* About Numerology Section */}
-      <section className="mx-auto max-w-7xl px-4 py-16 md:px-8">
-        <div className="mb-12 text-center">
-          <h2 className="mb-4 text-3xl font-bold text-indigo-800 md:text-4xl dark:text-indigo-300">
-            {t('discoverPath')}
-          </h2>
-          <p className="mx-auto max-w-3xl text-lg text-gray-600 dark:text-gray-300">
-            {t('numerologyDesc')}
-          </p>
-        </div>
-
-        <div className="grid grid-cols-1 gap-8 md:grid-cols-3">
-          <Card className="border border-indigo-100 bg-white/80 backdrop-blur-sm dark:border-indigo-900 dark:bg-gray-800/50">
-            <CardContent className="p-6 text-center">
-              <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-indigo-100 dark:bg-indigo-900/30">
-                <StarIcon className="h-8 w-8 text-indigo-600 dark:text-indigo-400" />
-              </div>
-              <h3 className="mb-2 text-xl font-semibold text-indigo-700 dark:text-indigo-300">
-                {t('lifePathNumber')}
-              </h3>
-              <p className="text-gray-600 dark:text-gray-300">
-                {t('lifePathDescription')}
-              </p>
-            </CardContent>
-          </Card>
-
-          <Card className="border border-indigo-100 bg-white/80 backdrop-blur-sm dark:border-indigo-900 dark:bg-gray-800/50">
-            <CardContent className="p-6 text-center">
-              <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-indigo-100 dark:bg-indigo-900/30">
-                <SparklesIcon className="h-8 w-8 text-indigo-600 dark:text-indigo-400" />
-              </div>
-              <h3 className="mb-2 text-xl font-semibold text-indigo-700 dark:text-indigo-300">
-                {t('destinyNumber')}
-              </h3>
-              <p className="text-gray-600 dark:text-gray-300">
-                {t('destinyDescription')}
-              </p>
-            </CardContent>
-          </Card>
-
-          <Card className="border border-indigo-100 bg-white/80 backdrop-blur-sm dark:border-indigo-900 dark:bg-gray-800/50">
-            <CardContent className="p-6 text-center">
-              <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-indigo-100 dark:bg-indigo-900/30">
-                <StarIcon className="h-8 w-8 text-indigo-600 dark:text-indigo-400" />
-              </div>
-              <h3 className="mb-2 text-xl font-semibold text-indigo-700 dark:text-indigo-300">
-                {t('soulUrgeNumber')}
-              </h3>
-              <p className="text-gray-600 dark:text-gray-300">
-                {t('soulUrgeDescription')}
-              </p>
-            </CardContent>
-          </Card>
-        </div>
-
-        <div className="mt-12 text-center">
-          <Button className="rounded-full bg-indigo-600 px-8 py-6 text-lg text-white hover:bg-indigo-700">
-            {t('calculateYourNumbers')}
-          </Button>
+      {/* The 16 numbers */}
+      <section className="theme-ivory">
+        <div className="py-16 md:py-28">
+          <div className="wrap">
+            <SectionHeading
+              label={tNumbers('label')}
+              title={tNumbers('title')}
+              lead={t('numerologyDesc')}
+            />
+          </div>
+          <NumbersCarousel />
+          <div className="wrap mt-12 flex flex-col gap-(--grid-gap) sm:flex-row">
+            <LifeMapBuyButton />
+            <Button size="lg" variant="outline" asChild>
+              <a href="#birthday-number">{t('calculateYourNumbers')}</a>
+            </Button>
+          </div>
         </div>
       </section>
 
-      <ServicesSection />
+      <section className="theme-ink">
+        <div className="wrap py-14 lg:py-16">
+          <ServicesSection compact />
+        </div>
+      </section>
 
-      {/* Testimonials Section on Home Page */}
-      <div>
-        <Testimonials />
-      </div>
+      {/* Testimonials */}
+      <section className="theme-ivory">
+        <div className={SECTION}>
+          <SectionHeading
+            title={tTestimonials('whatClientsSay')}
+            lead={tTestimonials('testimonialsDescription')}
+          />
+          <TestimonialList />
+        </div>
+      </section>
 
-      {/* FAQ Section on Home Page */}
-      <div>
-        <QA />
-      </div>
+      {/* Free Birthday Number */}
+      <section id="birthday-number" className="theme-ink scroll-mt-20">
+        <div className={`${SECTION} grid-12 gap-y-10`}>
+          <SectionHeading
+            layout="stack"
+            className="col-span-full lg:col-span-5"
+            title={tHero('calculateLifePath')}
+            label={
+              <span className="bg-primary text-primary-foreground inline-block px-3 py-1.5">
+                {tHero('freeLabel')}
+              </span>
+            }
+            lead={tHero('discoverDestiny')}
+          />
+          <div className="col-span-full lg:col-span-6 lg:col-start-7">
+            <HeroSectionForm />
+          </div>
+        </div>
+      </section>
 
-      {/* Call to Action */}
-      <section className="bg-indigo-600 px-4 py-20 mt-20 -mx-4 md:-mb-16 -mb-8  dark:bg-indigo-800">
-        <div className="mx-auto max-w-5xl text-center">
-          <h2 className="mb-6 text-3xl font-bold text-white md:text-4xl">
-            {t('beginJourney')}
-          </h2>
-          <p className="mx-auto mb-8 max-w-3xl text-xl text-indigo-100">
-            {t('unlockHiddenMeanings')}
-          </p>
-          <Button className="rounded-full bg-white px-8 py-6 text-lg text-indigo-600 hover:bg-gray-100">
-            {t('getPersonalReading')}
-          </Button>
+      {/* FAQ */}
+      <section className="theme-ivory">
+        <div className={`${SECTION} grid-12 gap-y-10`}>
+          <SectionHeading
+            layout="stack"
+            className="col-span-full lg:col-span-5"
+            label={tHeader('qa')}
+            title={tQa('frequentlyAskedQuestions')}
+            lead={tQa('qaDescription')}
+          />
+          <div className="col-span-full lg:col-span-6 lg:col-start-7">
+            <FaqList />
+          </div>
+        </div>
+      </section>
+
+      {/* Call to action */}
+      <section className="bg-ink relative isolate flex min-h-[min(100svh,62rem)] items-end overflow-hidden text-white">
+        <Image
+          src="/brand/img/fecho.jpg"
+          alt=""
+          fill
+          sizes="100vw"
+          className="-z-20 object-cover object-[50%_18%]"
+        />
+        <div
+          className="absolute inset-0 -z-10 bg-[linear-gradient(to_top,rgba(11,10,8,0.86)_0%,rgba(11,10,8,0.55)_40%,rgba(11,10,8,0.1)_75%)]"
+          aria-hidden="true"
+        />
+        <div className="wrap pt-40 pb-8 md:pb-14">
+          <div className="grid-12">
+            <h2 className="col-span-full text-display-lg [text-shadow:0_0_50px_#000] lg:col-span-9">
+              {t('beginJourney')}
+            </h2>
+          </div>
+          <div className="grid-12 mt-6 gap-y-8 border-t border-white/35 pt-6 md:mt-8 md:pt-8">
+            <p className="col-span-full text-body-lg [text-shadow:0_0_50px_#000] lg:col-span-5">
+              {t('unlockHiddenMeanings')}
+            </p>
+            <div className="col-span-full flex flex-col gap-4 lg:col-span-3 lg:col-start-7">
+              <LifeMapBuyButton className="text-ink hover:bg-ivory w-full bg-white" />
+              <LifeMapPrice className="[text-shadow:0_0_30px_#000]" />
+            </div>
+          </div>
         </div>
       </section>
     </div>

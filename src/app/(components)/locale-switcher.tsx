@@ -14,6 +14,7 @@ import {
 } from '@/components/ui/select';
 import { usePathname, useRouter } from '@/i18n/navigation';
 import { LocalesType, routing } from '@/i18n/routing';
+import { cn } from '@/lib/utils';
 
 const icons: Record<LocalesType, string> = {
   'pt-br': '🇧🇷',
@@ -22,7 +23,8 @@ const icons: Record<LocalesType, string> = {
   en: '🇺🇸',
 };
 
-export default function LocaleSwitcher() {
+/** `compact`: borderless, globe and language code only (header). */
+export default function LocaleSwitcher({ compact }: { compact?: boolean }) {
   const t = useTranslations('localeSwitcher');
   const locale = useLocale();
   const router = useRouter();
@@ -58,7 +60,15 @@ export default function LocaleSwitcher() {
         value={currentLocale}
         onValueChange={onSelectChange}
       >
-        <SelectTrigger className="h-9 w-fit gap-2 border-indigo-200 dark:border-indigo-800">
+        <SelectTrigger
+          aria-label={t('label')}
+          className={cn(
+            'h-9 w-fit gap-1.5 bg-transparent',
+            compact
+              ? 'border-0 px-2 font-mono text-label tracking-[0.14em] uppercase shadow-none'
+              : 'text-body-sm border-current/30 px-3',
+          )}
+        >
           <SelectValue
             placeholder={
               <div className="flex items-center gap-2 pr-2">
@@ -66,13 +76,20 @@ export default function LocaleSwitcher() {
                 {t('label')}
               </div>
             }
-          />
+          >
+            {compact && currentLocale ? (
+              <span className="flex items-center gap-1.5">
+                <GlobeIcon className="size-4" aria-hidden="true" />
+                {currentLocale}
+              </span>
+            ) : undefined}
+          </SelectValue>
         </SelectTrigger>
         <SelectContent className="bg-background">
           {routing.locales.map((cur) => (
             <SelectItem key={cur} value={cur}>
               <div className="flex items-center gap-2">
-                <span className="text-lg">{icons[cur]}</span>
+                <span className="text-body-lg">{icons[cur]}</span>
                 {t('locale', { locale: cur.replaceAll('-', '_') })}
               </div>
             </SelectItem>

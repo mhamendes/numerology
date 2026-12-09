@@ -128,8 +128,8 @@ export default function RelationshipForm() {
               </FormItem>
             )}
           />
-          <div className="mt-6 border-t border-gray-200 pt-6 dark:border-gray-700">
-            <h3 className="mb-4 text-lg font-medium text-indigo-700 dark:text-indigo-300">
+          <div className="mt-6 border-t border-border pt-6">
+            <h3 className="mb-4 text-body-lg font-medium text-foreground">
               {t('partnerInformation')}
             </h3>
             <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
@@ -178,15 +178,11 @@ export default function RelationshipForm() {
               type="button"
               variant="outline"
               onClick={handleBack}
-              className="border-indigo-600 text-indigo-600 hover:bg-indigo-50 dark:border-indigo-400 dark:text-indigo-400 dark:hover:bg-indigo-950"
+              className="border-brand text-brand hover:bg-accent"
             >
               {t('back')}
             </Button>
-            <Button
-              isLoading={isLoading}
-              type="submit"
-              className="bg-indigo-600 text-white hover:bg-indigo-700"
-            >
+            <Button isLoading={isLoading} type="submit">
               {t('continueToPayment')}
             </Button>
           </div>

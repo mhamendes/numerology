@@ -1,107 +1,72 @@
 import jsPDF from 'jspdf';
 
-import { PALETTE, START_HEIGHT, TOP_MARGIN } from './base';
+import {
+  BODY,
+  drawLines,
+  ensureSpace,
+  flowHeading,
+  flowText,
+  getY,
+  moveY,
+  PALETTE,
+  TYPE,
+  wrapText,
+} from './base';
 
 type CreateSectionArgs = {
   pdf: jsPDF;
   title: string;
   description: string;
+  /** Rows of items, as stored in the copy (each item starts with "• "). */
   list: string[][];
-  divideList?: boolean;
   extra?: string;
 };
+
+const BULLET = { size: 1.4, indent: 5 } as const;
 
 export async function createSectionWithBulletPoints({
   pdf,
   title,
   description,
   list,
-  divideList,
   extra,
 }: CreateSectionArgs) {
-  pdf.autoTable({
-    head: [[title]],
-    startY: (pdf.lastAutoTable.finalY ?? START_HEIGHT) + 2,
-    headStyles: {
-      cellPadding: 1,
-      textColor: PALETTE.purple,
-      font: 'CenturyGothic',
-      fontSize: 14,
-      fontStyle: 'normal',
-    },
-    theme: 'plain',
-    tableWidth: 180,
+  flowHeading(pdf, title);
+  flowText(pdf, description, { gapAfter: 3 });
 
-    margin: { top: TOP_MARGIN },
-  });
+  const items = list
+    .flat()
+    .map((item) => item.replace(/^\s*[•\-–]\s*/, '').trim())
+    .filter(Boolean);
 
-  pdf.autoTable({
-    head: [[description]],
-    startY: (pdf.lastAutoTable.finalY ?? START_HEIGHT) + 2,
-    headStyles: {
-      cellPadding: 1,
-      textColor: PALETTE.black,
-      font: 'CenturyGothic',
-      fontSize: 10,
-      fontStyle: 'normal',
-      cellWidth: 'wrap',
-    },
-    theme: 'plain',
-    tableWidth: 180,
+  for (const item of items) {
+    const lines = wrapText(pdf, item, TYPE.strong, BODY.width - BULLET.indent);
+    const height = lines.length * TYPE.strong.leading;
+    ensureSpace(pdf, height);
 
-    margin: { top: TOP_MARGIN },
-  });
-
-  if (divideList) {
-    list.forEach((item) => {
-      pdf.autoTable({
-        head: [item],
-        startY: (pdf.lastAutoTable.finalY ?? START_HEIGHT) + 2,
-        headStyles: {
-          cellPadding: 1,
-          textColor: PALETTE.black,
-          font: 'CenturyGothic',
-          fontSize: 10,
-          fontStyle: 'bold',
-        },
-        theme: 'plain',
-
-        margin: { top: TOP_MARGIN },
-      });
-    });
-  } else {
-    pdf.autoTable({
-      head: list,
-      startY: (pdf.lastAutoTable.finalY ?? START_HEIGHT) + 2,
-      headStyles: {
-        cellPadding: 1,
-        textColor: PALETTE.black,
-        font: 'CenturyGothic',
-        fontSize: 10,
-        fontStyle: 'bold',
-      },
-      theme: 'plain',
-
-      margin: { top: TOP_MARGIN },
-    });
+    const top = getY(pdf);
+    pdf.setFillColor(PALETTE.sand);
+    pdf.rect(
+      BODY.x,
+      top + (TYPE.strong.leading - BULLET.size) / 2,
+      BULLET.size,
+      BULLET.size,
+      'F',
+    );
+    drawLines(
+      pdf,
+      lines,
+      BODY.x + BULLET.indent,
+      top,
+      TYPE.strong,
+      PALETTE.paper.foreground,
+    );
+    moveY(pdf, height + 0.8);
   }
+  moveY(pdf, 3);
 
   if (extra) {
-    pdf.autoTable({
-      head: [[extra]],
-      startY: (pdf.lastAutoTable.finalY ?? START_HEIGHT) + 2,
-      headStyles: {
-        cellPadding: 1,
-        textColor: PALETTE.black,
-        font: 'CenturyGothic',
-        fontSize: 10,
-        fontStyle: 'normal',
-      },
-      theme: 'plain',
-      tableWidth: 180,
-
-      margin: { top: TOP_MARGIN },
-    });
+    flowText(pdf, extra);
   }
 
   return pdf;
