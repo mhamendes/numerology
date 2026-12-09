@@ -1,7 +1,5 @@
 import jsPDF from 'jspdf';
 
-import { centuryGothic } from '@/assets/fonts/centuryGothic';
-import { centuryGothicBold } from '@/assets/fonts/centuryGothicBold';
 import { sohneBuch } from '@/assets/fonts/sohneBuch';
 import { sohneMonoBuch } from '@/assets/fonts/sohneMonoBuch';
 import { sohneSchmalBuch } from '@/assets/fonts/sohneSchmalBuch';
@@ -49,12 +47,19 @@ export const PALETTE = {
   },
 } as const;
 
-const CENTURY_GOTHIC = 'CenturyGothic';
 const SOHNE_SCHMAL = 'SohneSchmal';
 const SOHNE = 'Sohne';
 const SOHNE_MONO = 'SohneMono';
 
-type FontRole = { family: string; style: 'normal' | 'bold' };
+type FontRole = {
+  family: string;
+  style: 'normal' | 'bold';
+  /**
+   * Outline added around the glyphs, in em. Stands in for a bold cut the
+   * licence does not include: the letters stay Söhne, only heavier.
+   */
+  stroke?: number;
+};
 
 /**
  * The only place that names font families. The brand fonts are OpenType/CFF
@@ -64,8 +69,8 @@ type FontRole = { family: string; style: 'normal' | 'bold' };
 export const FONT = {
   display: { family: SOHNE_SCHMAL, style: 'normal' },
   text: { family: SOHNE, style: 'normal' },
-  // The licence has no bold cut of Söhne: emphasis stays in Century Gothic Bold.
-  strong: { family: CENTURY_GOTHIC, style: 'bold' },
+  // The licence has no bold cut of Söhne: emphasis is Söhne Buch thickened.
+  strong: { family: SOHNE, style: 'normal', stroke: 0.028 },
   label: { family: SOHNE_MONO, style: 'normal' },
 } as const satisfies Record<string, FontRole>;
 
@@ -254,6 +259,11 @@ function charSpace(style: TextStyle) {
   return style.tracking * style.size * MM_PER_PT;
 }
 
+/** Outline width in millimetres for a font role at `size` points (0 = none). */
+export function strokeWidth(font: FontRole, size: number) {
+  return (font.stroke ?? 0) * size * MM_PER_PT;
+}
+
 function applyStyle(pdf: jsPDF, style: TextStyle) {
   pdf.setFont(style.font.family, style.font.style);
   pdf.setFontSize(style.size);
@@ -325,7 +335,16 @@ export function drawText(
   applyStyle(pdf, style);
   pdf.setTextColor(color);
   const left = align === 'right' ? x - textWidth(pdf, text, style) : x;
-  pdf.text(prepared, left, y, { charSpace: charSpace(style) });
+  const stroke = strokeWidth(style.font, style.size);
+  if (stroke) {
+    pdf.setDrawColor(color);
+    pdf.setLineWidth(stroke);
+    pdf.setLineJoin('round');
+  }
+  pdf.text(prepared, left, y, {
+    charSpace: charSpace(style),
+    renderingMode: stroke ? 'fillThenStroke' : 'fill',
+  });
 }
 
 /**
@@ -743,10 +762,6 @@ export async function getConfiguredPdf() {
     format: 'a4',
   });
 
-  pdf.addFileToVFS('Century Gothic Bold-normal.ttf', centuryGothicBold);
-  pdf.addFont('Century Gothic Bold-normal.ttf', CENTURY_GOTHIC, 'bold');
-  pdf.addFileToVFS('CenturyGothic-normal.ttf', centuryGothic);
-  pdf.addFont('CenturyGothic-normal.ttf', CENTURY_GOTHIC, 'normal');
   pdf.addFileToVFS('SohneSchmal-Buch.ttf', sohneSchmalBuch);
   pdf.addFont('SohneSchmal-Buch.ttf', SOHNE_SCHMAL, 'normal');
   pdf.addFileToVFS('Sohne-Buch.ttf', sohneBuch);

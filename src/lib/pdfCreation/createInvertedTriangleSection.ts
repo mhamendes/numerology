@@ -14,6 +14,7 @@ import {
   moveY,
   PAGE,
   PALETTE,
+  strokeWidth,
   TYPE,
 } from './base';
 
@@ -225,9 +226,17 @@ function createInvertedTriangleImage({
       strong ? FONT.strong.style : FONT.text.style,
     );
     pdf.setFontSize(FIGURE_SIZE * scale);
-    pdf.setTextColor(strong ? PALETTE.plum : PALETTE.paper.foreground);
+    const color = strong ? PALETTE.plum : PALETTE.paper.foreground;
+    const stroke = strong ? strokeWidth(FONT.strong, FIGURE_SIZE * scale) : 0;
+    pdf.setTextColor(color);
+    if (stroke) {
+      pdf.setDrawColor(color);
+      pdf.setLineWidth(stroke);
+      pdf.setLineJoin('round');
+    }
     pdf.text(char, x + cellWidth / 2, rowTop(row) + cellHeight * 0.72, {
       align: 'center',
+      renderingMode: stroke ? 'fillThenStroke' : 'fill',
     });
   };
 

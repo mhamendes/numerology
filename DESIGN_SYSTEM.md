@@ -227,7 +227,8 @@ hairline rules, paintings on the cover, chapter openers and closing page.
 - Fonts: Söhne Schmal Buch (titles, figures), Söhne Buch (text) and Söhne
   Mono Buch (labels). jsPDF embeds TrueType only, so the OTF files are
   converted to Latin-subset TrueType modules with `scripts/build-pdf-font.py`.
-  Bold stays in Century Gothic Bold until a heavier Söhne cut is licensed.
+  Bold is Söhne Buch with a thin outline (`stroke` on the font role) until a
+  heavier Söhne cut is licensed. Century Gothic is no longer embedded.
   The mapping lives in one place (`FONT` in `base.ts`).
 - Images are pre-built into `src/assets/images/pdf/` by
   `scripts/build-pdf-assets.ts`; `scripts/pdf-sample.ts` writes sample PDFs.
