@@ -1,7 +1,7 @@
-import { sql } from 'drizzle-orm';
 import { NextResponse } from 'next/server';
 
 import { db } from '@/db';
+import { prodSalesTable } from '@/db/schema';
 import { logger } from '@/lib/logger';
 
 const log = logger.child({ module: 'api/cron/ping-db' });
@@ -22,7 +22,12 @@ export async function GET(req: Request) {
   }
 
   try {
-    await db.execute(sql`select 1`);
+    // Read a real table: a trivial `select 1` may not count as activity for
+    // Supabase's free-tier pausing.
+    await db
+      .select({ id: prodSalesTable.id })
+      .from(prodSalesTable)
+      .limit(1);
     return NextResponse.json({ ok: true });
   } catch (error) {
     log.error(error, 'Database ping failed');
