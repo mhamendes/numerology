@@ -5,9 +5,9 @@ export const CONTACT_EMAIL = 'contact@drcosmicnumbers.com';
 export const BRAND_NAME = 'Dr Cosmic° Numbēr °1';
 export const [BRAND_FIRST_NAME, BRAND_LAST_NAME] = ['DrCosmic°', 'Numbēr°1'];
 export const BRAND_ADDRESS = [
-  'Praça Camilo Castelo Branco, 31 – Centro',
-  'Comercial da Estação – Sala 36',
-  'Braga – Portugal – CP: 4700-427',
+  'Rua Joaquim Ribeiro da Costa, 100, 201',
+  'Palmares - Belo Horizonte - Brasil',
+  'CEP: 31160-490',
 ];
 export const JOINED_BRAND_ADDRESS = BRAND_ADDRESS.join(', ');
 export const BRAND_WEBSITE = 'https://www.drcosmicnumbers.com';
