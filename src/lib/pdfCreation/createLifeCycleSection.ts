@@ -36,6 +36,7 @@ export async function createLifeCycleSection({
   pdf = await createPeriodicalSection({
     pdf,
     title: title,
+    painting: 'lifeCycles',
     locale,
     results: [
       {

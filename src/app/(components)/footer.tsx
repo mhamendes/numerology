@@ -1,23 +1,14 @@
 'use client';
 
-import {
-  FacebookIcon,
-  InstagramIcon,
-  MailIcon,
-  MapPinIcon,
-  PhoneIcon,
-} from 'lucide-react';
+import { FacebookIcon, InstagramIcon } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import React from 'react';
 
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
+import { Logo } from '@/components/brand/logo';
 import { Link } from '@/i18n/navigation';
 import {
   BRAND_FACEBOOK_PAGE,
-  BRAND_FIRST_NAME,
   BRAND_INSTAGRAM_PAGE,
-  BRAND_LAST_NAME,
   BRAND_NAME,
   CONTACT_EMAIL,
   CURRENT_YEAR,
@@ -25,181 +16,118 @@ import {
   PHONE_NUMBER,
 } from '@/lib/constants';
 
+import CurrencySwitcher from './currency/switcher';
+import LocaleSwitcher from './locale-switcher';
+import { ThemeToggle } from './theme-toggle';
+
+const LINK = 'hover:text-foreground transition-colors';
+
+/**
+ * Footer: a social and preferences row, small link columns on columns 1–6,
+ * footnotes in small type on columns 8–12, then the wordmark at full width.
+ */
 export function Footer() {
   const t = useTranslations('footer');
+  const tLifeMap = useTranslations('lifeMap');
+  const tNumbers = useTranslations('numbers');
+
+  const columns = [
+    {
+      title: t('quickLinks'),
+      links: [
+        { href: '/services', label: t('services') },
+        { href: '/life-map', label: tNumbers('label') },
+        { href: '/about', label: t('about') },
+        { href: '/testimonials', label: t('whatClientsSay') },
+      ],
+    },
+    {
+      title: t('resources'),
+      links: [
+        { href: '/qa', label: t('faqs') },
+        { href: '/contact', label: t('contact') },
+        { href: '/booking', label: t('bookReading') },
+      ],
+    },
+  ] as const;
 
   return (
-    <footer className="bg-indigo-900 px-4 pt-16 pb-8 text-white dark:bg-gray-950">
-      <div className="mx-auto max-w-7xl">
-        <div className="mb-12 grid grid-cols-1 gap-12 md:grid-cols-4">
-          {/* Company Info */}
-          <div className="md:col-span-1">
-            <h3 className="mb-4 text-2xl font-bold">
-              <span className="text-indigo-300">{BRAND_FIRST_NAME}</span>
-              {BRAND_LAST_NAME}
-            </h3>
-            <p className="mb-6 text-indigo-200 dark:text-indigo-300">
-              {t('unlockingSecrets')}
+    <footer className="theme-ink border-border text-body-sm border-t">
+      <div className="wrap">
+        <div className="border-border flex flex-wrap items-center justify-between gap-4 border-b py-4">
+          <div className="flex items-center gap-5">
+            <span>{t('followUs')}</span>
+            <a
+              href={BRAND_INSTAGRAM_PAGE}
+              aria-label="Instagram"
+              className={LINK}
+            >
+              <InstagramIcon className="size-5" />
+            </a>
+            <a
+              href={BRAND_FACEBOOK_PAGE}
+              aria-label="Facebook"
+              className={LINK}
+            >
+              <FacebookIcon className="size-5" />
+            </a>
+          </div>
+          <div className="-mr-2 flex items-center gap-1">
+            <CurrencySwitcher compact />
+            <LocaleSwitcher compact />
+            <ThemeToggle />
+          </div>
+        </div>
+
+        <div className="grid-12 gap-y-10 py-10 md:py-12">
+          <div className="col-span-full grid grid-cols-2 gap-x-(--grid-gap) gap-y-8 sm:grid-cols-3 lg:col-span-6">
+            {columns.map((column) => (
+              <div key={column.title}>
+                <h4 className="text-body-sm mb-4">
+                  <strong>{column.title}</strong>
+                </h4>
+                <ul className="text-muted-foreground space-y-2">
+                  {column.links.map((link) => (
+                    <li key={link.href}>
+                      <Link href={link.href} className={LINK}>
+                        {link.label}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+            <div>
+              <h4 className="text-body-sm mb-4">
+                <strong>{t('contact')}</strong>
+              </h4>
+              <ul className="text-muted-foreground space-y-2">
+                <li>
+                  <a href={`mailto:${CONTACT_EMAIL}`} className={LINK}>
+                    {CONTACT_EMAIL}
+                  </a>
+                </li>
+                <li>
+                  <a href={`tel:${PHONE_NUMBER}`} className={LINK}>
+                    {PHONE_NUMBER}
+                  </a>
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          {/* Footnotes */}
+          <div className="text-muted-foreground col-span-full space-y-4 lg:col-span-5 lg:col-start-8">
+            <p>{t('unlockingSecrets')}</p>
+            <p>{tLifeMap('deliveryNotice')}.</p>
+            <p>{JOINED_BRAND_ADDRESS}</p>
+            <p>
+              &copy; {CURRENT_YEAR} {BRAND_NAME}. {t('allRightsReserved')}
             </p>
-            <div className="flex space-x-4">
-              <Link
-                href={BRAND_FACEBOOK_PAGE}
-                className="text-indigo-200 transition-colors hover:text-white"
-              >
-                <FacebookIcon className="h-6 w-6" />
-              </Link>
-              <Link
-                href={BRAND_INSTAGRAM_PAGE}
-                className="text-indigo-200 transition-colors hover:text-white"
-              >
-                <InstagramIcon className="h-6 w-6" />
-              </Link>
-            </div>
-          </div>
-
-          {/* Quick Links */}
-          <div>
-            <h4 className="mb-4 text-lg font-semibold text-white">
-              {t('quickLinks')}
-            </h4>
-            <ul className="space-y-2">
-              <li>
-                <Link
-                  href="/"
-                  className="text-indigo-200 transition-colors hover:text-white"
-                >
-                  {t('home')}
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/services"
-                  className="text-indigo-200 transition-colors hover:text-white"
-                >
-                  {t('services')}
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/about"
-                  className="text-indigo-200 transition-colors hover:text-white"
-                >
-                  {t('about')}
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/testimonials"
-                  className="text-indigo-200 transition-colors hover:text-white"
-                >
-                  {t('whatClientsSay')}
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/contact"
-                  className="text-indigo-200 transition-colors hover:text-white"
-                >
-                  {t('contact')}
-                </Link>
-              </li>
-            </ul>
-          </div>
-
-          {/* Resources */}
-          <div>
-            <h4 className="mb-4 text-lg font-semibold text-white">
-              {t('resources')}
-            </h4>
-            <ul className="space-y-2">
-              <li>
-                <Link
-                  href="/blog"
-                  className="text-indigo-200 transition-colors hover:text-white"
-                >
-                  {t('numerologyBlog')}
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/calculator"
-                  className="text-indigo-200 transition-colors hover:text-white"
-                >
-                  {t('freeCalculator')}
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/qa"
-                  className="text-indigo-200 transition-colors hover:text-white"
-                >
-                  {t('numerologyGuide')}
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/qa"
-                  className="text-indigo-200 transition-colors hover:text-white"
-                >
-                  {t('faqs')}
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/privacy-policy"
-                  className="text-indigo-200 transition-colors hover:text-white"
-                >
-                  {t('privacyPolicy')}
-                </Link>
-              </li>
-            </ul>
-          </div>
-
-          {/* Newsletter */}
-          <div>
-            <h4 className="mb-4 text-lg font-semibold text-white">
-              {t('stayUpdated')}
-            </h4>
-            <p className="mb-4 text-indigo-200">{t('newsletterDesc')}</p>
-            <div className="flex">
-              <Input
-                type="CONTACT_EMAIL"
-                placeholder={t('yourEmail')}
-                className="rounded-r-none border-indigo-700 bg-indigo-800 text-white placeholder:text-indigo-300 focus:ring-indigo-500"
-              />
-
-              <Button className="rounded-l-none bg-indigo-500 hover:bg-indigo-600">
-                {t('subscribe')}
-              </Button>
-            </div>
           </div>
         </div>
 
-        {/* Contact Info */}
-        <div className="mb-4 border-t border-indigo-800 pt-8 pb-4">
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-            <div className="flex items-center">
-              <MailIcon className="mr-2 h-5 w-5 text-indigo-400" />
-              <span className="text-indigo-200">{CONTACT_EMAIL}</span>
-            </div>
-            <div className="flex items-center">
-              <PhoneIcon className="mr-2 h-5 w-5 text-indigo-400" />
-              <span className="text-indigo-200">{PHONE_NUMBER}</span>
-            </div>
-            <div className="flex items-center">
-              <MapPinIcon className="mr-2 h-5 w-5 text-indigo-400" />
-
-              <span className="text-indigo-200">{JOINED_BRAND_ADDRESS}</span>
-            </div>
-          </div>
-        </div>
-
-        {/* Copyright */}
-        <div className="border-t border-indigo-800 pt-6 text-center text-sm text-indigo-300">
-          <p>
-            &copy; {CURRENT_YEAR} {BRAND_NAME}. {t('allRightsReserved')}
-          </p>
-        </div>
+        <Logo tone="light" className="w-full pb-8 md:pb-12" />
       </div>
     </footer>
   );

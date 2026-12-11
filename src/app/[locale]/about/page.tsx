@@ -1,107 +1,95 @@
 'use client';
 
-import { SparklesIcon, StarIcon } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import React from 'react';
 
-import { Card, CardContent } from '@/components/ui/card';
+import {
+  LifeMapBuyButton,
+  LifeMapPrice,
+} from '@/components/brand/life-map-offer';
+import { NumbersCarousel } from '@/components/brand/numbers-carousel';
+import { Band, PageShell } from '@/components/brand/page-shell';
+import { SectionHeading } from '@/components/brand/section-heading';
 
 export default function About() {
   const t = useTranslations('about');
+  const tNumbers = useTranslations('numbers');
+
+  const expertise = [
+    { title: t('certifiedNumerologists'), text: t('certifiedDesc') },
+    { title: t('personalizedApproach'), text: t('personalizedDesc') },
+    { title: t('practicalGuidance'), text: t('practicalDesc') },
+  ];
 
   return (
-    <div className="w-full">
-      <div className="mx-auto max-w-7xl">
-        <div className="mb-12 text-center">
-          <h2 className="mb-4 text-3xl font-bold text-indigo-800 md:text-4xl dark:text-indigo-300">
-            {t('aboutCosmicNumbers')}
-          </h2>
-          <p className="mx-auto max-w-3xl text-lg text-gray-600 dark:text-gray-300">
-            {t('aboutDescription')}
-          </p>
-        </div>
-
-        <div className="mb-16 grid grid-cols-1 gap-8 md:grid-cols-2">
-          <div>
-            <h3 className="mb-4 text-2xl font-semibold text-indigo-700 dark:text-indigo-400">
-              {t('ourMission')}
-            </h3>
-            <p className="mb-4 text-gray-600 dark:text-gray-300">
-              {t('missionText1')}
-            </p>
-            <p className="text-gray-600 dark:text-gray-300">
-              {t('missionText2')}
-            </p>
+    <PageShell
+      bare
+      title={t('aboutCosmicNumbers')}
+      lead={t('aboutDescription')}
+      image="sabio"
+    >
+      <Band>
+        <div className="grid-12 gap-y-12">
+          <div className="col-span-full flex flex-col items-start gap-5 lg:col-span-5">
+            <span className="macron" aria-hidden="true" />
+            <h2 className="text-display-sm">{t('ourMission')}</h2>
+            <p className="text-muted-foreground">{t('missionText1')}</p>
+            <p className="text-muted-foreground">{t('missionText2')}</p>
           </div>
-          <div>
-            <h3 className="mb-4 text-2xl font-semibold text-indigo-700 dark:text-indigo-400">
-              {t('ourApproach')}
-            </h3>
-            <p className="mb-4 text-gray-600 dark:text-gray-300">
-              {t('approachText1')}
-            </p>
-            <p className="text-gray-600 dark:text-gray-300">
-              {t('approachText2')}
-            </p>
+          <div className="col-span-full flex flex-col items-start gap-5 lg:col-span-6 lg:col-start-7">
+            <span className="macron" aria-hidden="true" />
+            <h2 className="text-display-sm">{t('ourApproach')}</h2>
+            <p className="text-muted-foreground">{t('approachText1')}</p>
+            <p className="text-muted-foreground">{t('approachText2')}</p>
           </div>
         </div>
+      </Band>
 
-        <div className="mb-16 rounded-lg bg-indigo-50 p-8 dark:bg-gray-800">
-          <h3 className="mb-6 text-center text-2xl font-semibold text-indigo-700 dark:text-indigo-400">
-            {t('ourExpertise')}
-          </h3>
-          <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
-            <Card className="border border-indigo-100 bg-white/90 dark:border-indigo-900 dark:bg-gray-800/90">
-              <CardContent className="p-6 text-center">
-                <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-indigo-100 dark:bg-indigo-900/30">
-                  <StarIcon className="h-8 w-8 text-indigo-600 dark:text-indigo-400" />
-                </div>
-                <h4 className="mb-2 text-xl font-semibold text-indigo-700 dark:text-indigo-300">
-                  {t('certifiedNumerologists')}
-                </h4>
-                <p className="text-gray-600 dark:text-gray-300">
-                  {t('certifiedDesc')}
-                </p>
-              </CardContent>
-            </Card>
-            <Card className="border border-indigo-100 bg-white/90 dark:border-indigo-900 dark:bg-gray-800/90">
-              <CardContent className="p-6 text-center">
-                <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-indigo-100 dark:bg-indigo-900/30">
-                  <SparklesIcon className="h-8 w-8 text-indigo-600 dark:text-indigo-400" />
-                </div>
-                <h4 className="mb-2 text-xl font-semibold text-indigo-700 dark:text-indigo-300">
-                  {t('personalizedApproach')}
-                </h4>
-                <p className="text-gray-600 dark:text-gray-300">
-                  {t('personalizedDesc')}
-                </p>
-              </CardContent>
-            </Card>
-            <Card className="border border-indigo-100 bg-white/90 dark:border-indigo-900 dark:bg-gray-800/90">
-              <CardContent className="p-6 text-center">
-                <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-indigo-100 dark:bg-indigo-900/30">
-                  <StarIcon className="h-8 w-8 text-indigo-600 dark:text-indigo-400" />
-                </div>
-                <h4 className="mb-2 text-xl font-semibold text-indigo-700 dark:text-indigo-300">
-                  {t('practicalGuidance')}
-                </h4>
-                <p className="text-gray-600 dark:text-gray-300">
-                  {t('practicalDesc')}
-                </p>
-              </CardContent>
-            </Card>
-          </div>
+      <Band tone="ink">
+        <SectionHeading title={t('ourExpertise')} />
+        <ol className="grid-12 gap-y-10">
+          {expertise.map((item, index) => (
+            <li
+              key={item.title}
+              className="border-brand col-span-full border-t-2 pt-6 lg:col-span-4"
+            >
+              <p className="label mb-4">
+                {String(index + 1).padStart(2, '0')}°
+              </p>
+              <h3 className="subhead mb-2">{item.title}</h3>
+              <p className="text-muted-foreground">{item.text}</p>
+            </li>
+          ))}
+        </ol>
+      </Band>
+
+      <Band bleed>
+        <div className="wrap">
+          <SectionHeading
+            label={tNumbers('label')}
+            title={tNumbers('title')}
+            lead={tNumbers('lead')}
+          />
         </div>
+        <NumbersCarousel />
+      </Band>
 
-        <div className="text-center">
-          <h3 className="mb-4 text-2xl font-semibold text-indigo-700 dark:text-indigo-400">
+      <Band tone="ink">
+        <div className="grid-12 gap-y-8">
+          <h2 className="col-span-full lg:col-span-5">
             {t('beginYourJourney')}
-          </h3>
-          <p className="mx-auto mb-6 max-w-3xl text-gray-600 dark:text-gray-300">
-            {t('journeyText')}
-          </p>
+          </h2>
+          <div className="col-span-full flex flex-col items-start gap-6 lg:col-span-6 lg:col-start-7">
+            <p className="text-muted-foreground text-body-lg">
+              {t('journeyText')}
+            </p>
+            <div className="flex flex-col gap-3">
+              <LifeMapBuyButton />
+              <LifeMapPrice className="text-muted-foreground" />
+            </div>
+          </div>
         </div>
-      </div>
-    </div>
+      </Band>
+    </PageShell>
   );
 }

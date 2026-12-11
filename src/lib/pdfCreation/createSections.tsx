@@ -4,14 +4,7 @@ import { jsPDF } from 'jspdf';
 import { getNumerologyResponse } from '@/actions/getNumerologyResponse';
 import { AllPossibleNumbers, DefaultNumbers } from '@/lib/numerology/types';
 
-import {
-  createTitle,
-  NEW_PAGE_START_HEIGHT,
-  PALETTE,
-  START_HEIGHT,
-  START_WIDTH,
-  TOP_MARGIN,
-} from './base';
+import { createTitle, flowHeading, flowText, PaintingKey, TYPE } from './base';
 import { createChallengesSection } from './createChallengesSection';
 import { createDecisiveMomentsSection } from './createDecisiveMomentsSection';
 import { createInvertedTriangleSection } from './createInvertedTriangleSection';
@@ -52,6 +45,7 @@ export async function createSections({
   pdf = await createSection({
     pdf,
     title: sectionTitles.motivationNumber,
+    painting: 'motivation',
     result: numerologyResponse.motivationNumber,
     text: motivationNumberText,
     locale,
@@ -67,6 +61,7 @@ export async function createSections({
   pdf = await createSection({
     pdf,
     title: sectionTitles.impressionNumber,
+    painting: 'impression',
     result: numerologyResponse.impressionNumber,
     text: impressionNumberText,
     locale,
@@ -82,6 +77,7 @@ export async function createSections({
   pdf = await createSection({
     pdf,
     title: sectionTitles.expressionNumber,
+    painting: 'expression',
     result: numerologyResponse.expressionNumber,
     text: expressionNumberText,
     locale,
@@ -98,6 +94,7 @@ export async function createSections({
   pdf = await createSection({
     pdf,
     title: sectionTitles.birthdayVibration,
+    painting: 'birthday',
     result: String(getDate(birthday)) as DefaultNumbers,
     text: birthdayVibrationText,
     locale,
@@ -128,6 +125,7 @@ export async function createSections({
   pdf = await createSection({
     pdf,
     title: sectionTitles.destinyNumber,
+    painting: 'destiny',
     result: numerologyResponse.destinyNumber,
     text: destinyNumberText,
     locale,
@@ -143,6 +141,7 @@ export async function createSections({
   pdf = await createSection({
     pdf,
     title: sectionTitles.missionNumber,
+    painting: 'mission',
     result: numerologyResponse.missionNumber,
     text: missionNumberText,
     locale,
@@ -159,6 +158,7 @@ export async function createSections({
   pdf = await createSection({
     pdf,
     title: sectionTitles.hiddenTalentNumber,
+    painting: 'hiddenTalent',
     result: numerologyResponse.hiddenTalentNumber,
     text: hiddenTalentNumberText,
     locale,
@@ -174,6 +174,7 @@ export async function createSections({
   pdf = await createSectionWithMultipleResults({
     pdf,
     title: sectionTitles.karmicLessons,
+    painting: 'karmic',
     results: numerologyResponse.karmicLessons,
     text: karmicLessonsText,
     locale,
@@ -204,6 +205,7 @@ export async function createSections({
   pdf = await createSectionWithMultipleResults({
     pdf,
     title: sectionTitles.hiddenTendencies,
+    painting: 'hiddenTendencies',
     results: numerologyResponse.hiddenTendencies,
     text: hiddenTendenciesText,
     locale,
@@ -223,6 +225,7 @@ export async function createSections({
   pdf = await createSection({
     pdf,
     title: sectionTitles.subconsciousResponse,
+    painting: 'subconsciousResponse',
     result: numerologyResponse.subconsciousResponse,
     text: subconsciousResponseText,
     locale,
@@ -361,6 +364,7 @@ export async function createSections({
   pdf = await createSectionWithListOfNumbers({
     pdf,
     title: sectionTitles.conjugalVibration,
+    painting: 'conjugalVibration',
     result: {
       valuePrefix: sectionTitles.conjugalVibration,
       value: numerologyResponse.conjugalVibration.value,
@@ -442,8 +446,9 @@ type Text<T extends AllPossibleNumbers> = {
 type CreateSectionArgs<T extends AllPossibleNumbers> = {
   pdf: jsPDF;
   skipTitle?: boolean;
-  skipEndLine?: boolean;
   title: string;
+  /** Opens the chapter with this painting. */
+  painting?: PaintingKey;
   result: T;
   ocurrences?: number;
   text: Text<T>;
@@ -453,8 +458,8 @@ type CreateSectionArgs<T extends AllPossibleNumbers> = {
 export async function createSection<T extends AllPossibleNumbers>({
   pdf,
   skipTitle,
-  skipEndLine,
   title,
+  painting,
   result,
   ocurrences,
   text,
@@ -468,135 +473,33 @@ export async function createSection<T extends AllPossibleNumbers>({
       .default as typeof baseSectionSubtitles) ?? baseSectionSubtitles;
 
   if (!skipTitle) {
-    pdf = await createTitle({
-      pdf,
-      title: title,
-      startHeight: NEW_PAGE_START_HEIGHT,
-    });
+    pdf = await createTitle({ pdf, title, painting });
+    flowText(pdf, text.description, { style: TYPE.lead, gapAfter: 6 });
   }
 
   const resultText = text.items[result];
 
-  if (!skipTitle) {
-    pdf.autoTable({
-      head: [[text.description]],
-      startY: (pdf.lastAutoTable.finalY ?? START_HEIGHT) + 10,
-      headStyles: {
-        cellPadding: 1,
-        textColor: PALETTE.black,
-        font: 'CenturyGothic',
-        fontStyle: 'normal',
-        fontSize: 10,
-      },
-      theme: 'plain',
-      tableWidth: 180,
-      margin: { top: TOP_MARGIN },
-    });
-  }
-
-  pdf.autoTable({
-    head: [[resultText.title]],
-    startY: (pdf.lastAutoTable.finalY ?? START_HEIGHT) + 2,
-    headStyles: {
-      cellPadding: 1,
-      textColor: PALETTE.purple,
-      font: 'CenturyGothic',
-      fontSize: 14,
-      fontStyle: 'normal',
-    },
-    theme: 'plain',
-    tableWidth: 180,
-    margin: { top: TOP_MARGIN },
-  });
+  flowHeading(pdf, resultText.title, { railFigure: `${result}` });
 
   if (resultText.positive) {
-    pdf.autoTable({
-      head: [[`${sectionSubtitles.positive}:`]],
-      body: [[resultText.positive]],
-      startY: (pdf.lastAutoTable.finalY ?? START_HEIGHT) + 2,
-      headStyles: {
-        cellPadding: 1,
-        textColor: PALETTE.black,
-        font: 'CenturyGothic',
-        fontStyle: 'bold',
-        fontSize: 10,
-      },
-      bodyStyles: {
-        cellPadding: 1,
-        textColor: PALETTE.black,
-        font: 'CenturyGothic',
-        fontSize: 10,
-      },
-      theme: 'plain',
-      tableWidth: 180,
-      margin: { top: TOP_MARGIN },
+    flowText(pdf, resultText.positive, {
+      railLabel: sectionSubtitles.positive,
     });
   }
 
   if (resultText.negative) {
-    pdf.autoTable({
-      head: [[`${sectionSubtitles.negative}:`]],
-      body: [[resultText.negative]],
-      startY: (pdf.lastAutoTable.finalY ?? START_HEIGHT) + 2,
-      headStyles: {
-        cellPadding: 1,
-        textColor: PALETTE.black,
-        font: 'CenturyGothic',
-        fontStyle: 'bold',
-        fontSize: 10,
-      },
-      bodyStyles: {
-        cellPadding: 1,
-        textColor: PALETTE.black,
-        font: 'CenturyGothic',
-        fontSize: 10,
-      },
-      theme: 'plain',
-      tableWidth: 180,
-      margin: { top: TOP_MARGIN },
+    flowText(pdf, resultText.negative, {
+      railLabel: sectionSubtitles.negative,
     });
   }
 
   if (resultText.data) {
-    pdf.autoTable({
-      tableId: `${title} - description`,
-      head: [[resultText.data]],
-      startY: (pdf.lastAutoTable.finalY ?? START_HEIGHT) + 2,
-      headStyles: {
-        cellPadding: 1,
-        textColor: PALETTE.black,
-        font: 'CenturyGothic',
-        fontStyle: 'normal',
-        fontSize: 10,
-      },
-      pageBreak: 'auto',
-      theme: 'plain',
-      tableWidth: 180,
-      margin: { top: TOP_MARGIN },
-    });
+    flowText(pdf, resultText.data);
   }
 
   if (resultText.orientation) {
-    pdf.autoTable({
-      head: [[`${sectionSubtitles.orientation}:`]],
-      body: [[resultText.orientation]],
-      startY: (pdf.lastAutoTable.finalY ?? START_HEIGHT) + 2,
-      headStyles: {
-        cellPadding: 1,
-        textColor: PALETTE.black,
-        font: 'CenturyGothic',
-        fontStyle: 'bold',
-        fontSize: 10,
-      },
-      bodyStyles: {
-        cellPadding: 1,
-        textColor: PALETTE.black,
-        font: 'CenturyGothic',
-        fontSize: 10,
-      },
-      theme: 'plain',
-      tableWidth: 180,
-      margin: { top: TOP_MARGIN },
+    flowText(pdf, resultText.orientation, {
+      railLabel: sectionSubtitles.orientation,
     });
   }
 
@@ -605,39 +508,13 @@ export async function createSection<T extends AllPossibleNumbers>({
     text: resultText,
   });
   if (ocurrencesText) {
-    pdf.autoTable({
-      head: [[sectionSubtitles.attention]],
-      body: [[ocurrencesText.title], [ocurrencesText.data]],
-      startY: (pdf.lastAutoTable.finalY ?? START_HEIGHT) + 2,
-      headStyles: {
-        cellPadding: 1,
-        textColor: PALETTE.black,
-        font: 'CenturyGothic',
-        fontStyle: 'bold',
-        fontSize: 10,
-      },
-      bodyStyles: {
-        cellPadding: 1,
-        textColor: PALETTE.black,
-        font: 'CenturyGothic',
-        fontStyle: 'bold',
-        fontSize: 10,
-      },
-      theme: 'plain',
-      tableWidth: 180,
-      margin: { top: TOP_MARGIN },
+    flowText(pdf, ocurrencesText.title, {
+      style: TYPE.strong,
+      railLabel: sectionSubtitles.attention,
+      gapAfter: 1.5,
+      keepWithNext: 2,
     });
-  }
-
-  if (!skipEndLine) {
-    pdf.setDrawColor(PALETTE.purple);
-    pdf.setLineWidth(0.7);
-    pdf.line(
-      START_WIDTH,
-      (pdf.lastAutoTable.finalY ?? START_HEIGHT) + 5,
-      190,
-      (pdf.lastAutoTable.finalY ?? START_HEIGHT) + 5,
-    );
+    flowText(pdf, ocurrencesText.data);
   }
 
   return pdf;
@@ -671,6 +548,7 @@ async function createSectionWithMultipleResults<T extends AllPossibleNumbers>({
   pdf,
   results,
   title,
+  painting,
   text,
   locale,
 }: CreateSectionWithMultipleResultsArgs<T>) {
@@ -685,8 +563,8 @@ async function createSectionWithMultipleResults<T extends AllPossibleNumbers>({
     pdf = await createSection({
       pdf,
       skipTitle: i !== 0,
-      skipEndLine: i < resultsSetArray.length - 1,
       title: title,
+      painting,
       ocurrences: ocurrencesMap.get(resultsSetArray[i]),
       result: resultsSetArray[i],
       text,

@@ -3,8 +3,6 @@
 import { useTranslations } from 'next-intl';
 import React from 'react';
 
-import { Card, CardHeader, CardTitle } from '@/components/ui/card';
-
 import BusinessForm from './(components)/business-form';
 import { useBooking } from './(components)/context';
 import LifeMapForm from './(components)/life-map-form';
@@ -21,22 +19,23 @@ export default function Booking() {
 
   if (step === 2 && selectedProduct) {
     return (
-      <Card>
-        <CardHeader>
-          <CardTitle>{t('yourInformation')}</CardTitle>
-        </CardHeader>
-        {['life-map', 'personal-reading'].includes(
-          selectedProduct?.id ?? '',
-        ) ? (
-          <LifeMapForm />
-        ) : null}
-        {selectedProduct?.id === 'relationship-compatibility' ? (
-          <RelationshipForm />
-        ) : null}
-        {selectedProduct?.id === 'business-numerology' ? (
-          <BusinessForm />
-        ) : null}
-      </Card>
+      <section>
+        <h2 className="subhead mb-6">{t('yourInformation')}</h2>
+        {/* The forms are written as card content; here they sit on the page. */}
+        <div className="*:p-0">
+          {['life-map', 'personal-reading'].includes(
+            selectedProduct?.id ?? '',
+          ) ? (
+            <LifeMapForm />
+          ) : null}
+          {selectedProduct?.id === 'relationship-compatibility' ? (
+            <RelationshipForm />
+          ) : null}
+          {selectedProduct?.id === 'business-numerology' ? (
+            <BusinessForm />
+          ) : null}
+        </div>
+      </section>
     );
   }
 

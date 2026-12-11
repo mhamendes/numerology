@@ -33,7 +33,7 @@ export async function createBirthDayReturnDocument({
 }: Omit<z.infer<typeof _schema>, 'email'> & { locale: LocalesType }) {
   let pdf = await getConfiguredPdf();
 
-  pdf = await createDocumentCover(pdf, 'birthDay');
+  pdf = await createDocumentCover(pdf, 'birthDay', { locale, fullName });
   pdf = await createIntroductionPage(pdf, locale);
   pdf = await createMainPage({
     pdf,
@@ -60,6 +60,7 @@ export async function createBirthDayReturnDocument({
   pdf = await createSection({
     pdf,
     title: sectionTitles.birthdayVibration,
+    painting: 'birthday',
     result: String(getDate(birthday)) as DefaultNumbers,
     text: birthdayVibrationText,
     locale,

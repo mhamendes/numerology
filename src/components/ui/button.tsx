@@ -10,27 +10,27 @@ import { cn } from '@/lib/utils';
 import { LoadingSpinner } from './loading-spinner';
 
 const buttonVariants = cva(
-  'focus-visible:ring-ring inline-flex cursor-pointer items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap transition-colors focus-visible:ring-1 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0',
+  'focus-visible:ring-ring inline-flex cursor-pointer items-center justify-center gap-2 rounded-md text-center text-label font-medium transition-colors focus-visible:ring-1 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0',
   {
     variants: {
       variant: {
         default:
-          'bg-primary text-primary-foreground hover:bg-primary/90 shadow',
+          'bg-primary text-primary-foreground hover:bg-primary/85 font-mono tracking-[0.14em] uppercase',
         destructive:
-          'bg-destructive text-destructive-foreground hover:bg-destructive/90 shadow-sm',
+          'bg-destructive text-destructive-foreground hover:bg-destructive/90 font-mono tracking-[0.14em] uppercase',
         outline:
-          'border-input bg-background hover:bg-accent hover:text-accent-foreground border shadow-sm',
+          'border border-current bg-transparent hover:bg-foreground hover:text-background font-mono tracking-[0.14em] uppercase',
         secondary:
-          'bg-secondary text-secondary-foreground hover:bg-secondary/80 shadow-sm',
+          'bg-secondary text-secondary-foreground hover:bg-secondary/80 font-mono tracking-[0.14em] uppercase',
         ghost: 'hover:bg-accent hover:text-accent-foreground',
         link: 'text-primary underline-offset-4 hover:underline',
         calendar:
-          'border-input hover:text-accent-foreground flex h-10 w-full rounded-md border bg-transparent px-3 py-2 pl-3 text-left text-sm font-normal shadow-sm focus-visible:ring-slate-950 disabled:cursor-not-allowed disabled:opacity-50',
+          'border-input hover:text-accent-foreground flex h-12 w-full rounded-md border bg-transparent px-4 py-2 text-left text-body font-normal focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50',
       },
       size: {
-        default: 'h-9 px-4 py-2',
-        sm: 'h-8 rounded-md px-3 text-xs',
-        lg: 'h-10 rounded-md px-8',
+        default: 'min-h-12 px-6 py-2',
+        sm: 'h-9 rounded-md px-3',
+        lg: 'min-h-14 rounded-md px-8 py-3',
         icon: 'h-9 w-9',
       },
     },

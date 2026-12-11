@@ -4,12 +4,18 @@ import { invertedTriangles } from '@/lib/numerology/invertedTriangles';
 import { ArcaneNumbers, NegativeSequences } from '@/lib/numerology/types';
 
 import {
+  CONTENT,
   createTitle,
-  NEW_PAGE_START_HEIGHT,
+  ensureSpace,
+  flowHeading,
+  flowText,
+  FONT,
+  getY,
+  moveY,
+  PAGE,
   PALETTE,
-  START_HEIGHT,
-  START_WIDTH,
-  TOP_MARGIN,
+  strokeWidth,
+  TYPE,
 } from './base';
 
 type Text = {
@@ -61,224 +67,69 @@ export async function createInvertedTriangleSection({
     ).default as typeof invertedTriangleExtraContentBase) ??
     invertedTriangleExtraContentBase;
 
-  pdf = await createTitle({
-    pdf,
-    title: title,
-    startHeight: NEW_PAGE_START_HEIGHT,
-  });
+  pdf = await createTitle({ pdf, title, painting: 'invertedTriangle' });
 
-  pdf.autoTable({
-    head: [[text.descriptionTriangle]],
-    startY: (pdf.lastAutoTable.finalY ?? START_HEIGHT) + 10,
-    headStyles: {
-      cellPadding: 1,
-      textColor: PALETTE.black,
-      font: 'CenturyGothic',
-      fontStyle: 'normal',
-      fontSize: 10,
-    },
-    theme: 'plain',
-    tableWidth: 180,
-    margin: { top: TOP_MARGIN },
-  });
+  flowText(pdf, text.descriptionTriangle, { gapAfter: 6 });
 
   pdf = createInvertedTriangleImage({
     pdf,
     invertedTriangle: result.allTriangleSums,
     negativeSequences: result.negativeSequences,
-    startHeight: (pdf.lastAutoTable.finalY ?? START_HEIGHT) + 5,
   });
 
-  pdf.autoTable({
-    head: [[text.descriptionNegativeSequences]],
-    startY: (pdf.lastAutoTable.finalY ?? START_HEIGHT) + 2,
-    headStyles: {
-      cellPadding: 1,
-      textColor: PALETTE.black,
-      font: 'CenturyGothic',
-      fontStyle: 'normal',
-      fontSize: 10,
-    },
-    theme: 'plain',
-    tableWidth: 180,
-    margin: { top: TOP_MARGIN },
-  });
+  flowText(pdf, text.descriptionNegativeSequences);
 
   result.negativeSequences.forEach((sequence) => {
-    pdf.autoTable({
-      head: [[`[${sequence.split('').join('_')}]: ${text.items[sequence]}`]],
-      startY: (pdf.lastAutoTable.finalY ?? START_HEIGHT) + 2,
-      headStyles: {
-        cellPadding: 1,
-        textColor: PALETTE.black,
-        font: 'CenturyGothic',
-        fontStyle: 'normal',
-        fontSize: 10,
-      },
-      theme: 'plain',
-      tableWidth: 180,
-      margin: { top: TOP_MARGIN },
+    flowText(pdf, text.items[sequence], {
+      railLabel: sequence.split('').join(' - '),
     });
   });
 
-  pdf.autoTable({
-    head: [
-      [
-        invertedTriangleExtraContent.head1
-          .replace('{{age}}', result.currentAge.toString())
-          .replace('{{arcane}}', result.currentArcane)
-          .replace('{{arcaneEndAge}}', result.currentArcaneEndAge.toString()),
-      ],
-    ],
-    startY: (pdf.lastAutoTable.finalY ?? START_HEIGHT) + 2,
-    headStyles: {
-      cellPadding: 1,
-      textColor: PALETTE.black,
-      font: 'CenturyGothic',
-      fontStyle: 'normal',
-      fontSize: 10,
-    },
-    theme: 'plain',
-    tableWidth: 180,
-    margin: { top: TOP_MARGIN },
-  });
+  flowText(
+    pdf,
+    invertedTriangleExtraContent.head1
+      .replace('{{age}}', result.currentAge.toString())
+      .replace('{{arcane}}', result.currentArcane)
+      .replace('{{arcaneEndAge}}', result.currentArcaneEndAge.toString()),
+  );
 
-  pdf.autoTable({
-    head: [
-      [
-        invertedTriangleExtraContent.head2.replace(
-          '{{arcane}}',
-          result.singleDigitArcane.toString(),
-        ),
-      ],
-    ],
-    startY: (pdf.lastAutoTable.finalY ?? START_HEIGHT) + 2,
-    headStyles: {
-      cellPadding: 1,
-      textColor: PALETTE.black,
-      font: 'CenturyGothic',
-      fontStyle: 'normal',
-      fontSize: 10,
-    },
-    theme: 'plain',
-    tableWidth: 180,
-    margin: { top: TOP_MARGIN },
-  });
+  flowText(
+    pdf,
+    invertedTriangleExtraContent.head2.replace(
+      '{{arcane}}',
+      result.singleDigitArcane.toString(),
+    ),
+  );
 
-  pdf.autoTable({
-    head: [[invertedTriangleExtraContent.head3]],
-    body: [[result.arcanePairs.join(' - ')]],
-    startY: (pdf.lastAutoTable.finalY ?? START_HEIGHT) + 2,
-    headStyles: {
-      cellPadding: 1,
-      textColor: PALETTE.black,
-      font: 'CenturyGothic',
-      fontStyle: 'normal',
-      fontSize: 10,
-    },
-    bodyStyles: {
-      cellPadding: 1,
-      textColor: PALETTE.black,
-      font: 'CenturyGothic',
-      fontStyle: 'bold',
-      fontSize: 10,
-    },
-    theme: 'plain',
-    tableWidth: 180,
-    margin: { top: TOP_MARGIN },
+  flowText(pdf, invertedTriangleExtraContent.head3, {
+    gapAfter: 1,
+    keepWithNext: 2,
   });
+  flowText(pdf, result.arcanePairs.join(' - '), { style: TYPE.strong });
 
   const arcaneDuration = await getArcaneDuration({
     locale,
     ...result.timeOfEachArcane,
   });
-  pdf.autoTable({
-    head: [
-      [
-        invertedTriangleExtraContent.head4.replace(
-          '{{arcaneDuration}}',
-          arcaneDuration,
-        ),
-      ],
-    ],
-    startY: (pdf.lastAutoTable.finalY ?? START_HEIGHT) + 2,
-    headStyles: {
-      cellPadding: 1,
-      textColor: PALETTE.black,
-      font: 'CenturyGothic',
-      fontStyle: 'normal',
-      fontSize: 10,
-    },
-    theme: 'plain',
-    tableWidth: 180,
-    margin: { top: TOP_MARGIN },
-  });
-
-  pdf.setDrawColor(PALETTE.purple);
-  pdf.setLineWidth(0.7);
-  pdf.line(
-    START_WIDTH,
-    (pdf.lastAutoTable.finalY ?? START_HEIGHT) + 5,
-    190,
-    (pdf.lastAutoTable.finalY ?? START_HEIGHT) + 5,
-  );
-
-  pdf = await createTitle({
+  flowText(
     pdf,
-    title: arcanesTitle,
-    startHeight: NEW_PAGE_START_HEIGHT,
-  });
-
-  pdf.autoTable({
-    head: [[arcanesText.description]],
-    startY: (pdf.lastAutoTable.finalY ?? START_HEIGHT) + 10,
-    headStyles: {
-      cellPadding: 1,
-      textColor: PALETTE.black,
-      font: 'CenturyGothic',
-      fontStyle: 'normal',
-      fontSize: 10,
-    },
-    theme: 'plain',
-    tableWidth: 180,
-    margin: { top: TOP_MARGIN },
-  });
-
-  Array.from(new Set([result.singleDigitArcane, ...result.arcanePairs])).map(
-    (arcane, idx) => {
-      const currentText = arcanesText.items[arcane];
-      const sum = idx === 0 ? 5 : 2;
-      pdf.autoTable({
-        head: [[currentText.title]],
-        startY: (pdf.lastAutoTable.finalY ?? START_HEIGHT) + sum,
-        headStyles: {
-          cellPadding: 1,
-          textColor: PALETTE.purple,
-          font: 'CenturyGothic',
-          fontSize: 14,
-          fontStyle: 'normal',
-        },
-        theme: 'plain',
-        tableWidth: 180,
-        margin: { top: TOP_MARGIN },
-      });
-
-      pdf.autoTable({
-        head: [[currentText.data]],
-        startY: (pdf.lastAutoTable.finalY ?? START_HEIGHT) + 2,
-        headStyles: {
-          cellPadding: 1,
-          textColor: PALETTE.black,
-          font: 'CenturyGothic',
-          fontStyle: 'normal',
-          fontSize: 10,
-        },
-        theme: 'plain',
-        tableWidth: 180,
-        margin: { top: TOP_MARGIN },
-      });
-    },
+    invertedTriangleExtraContent.head4.replace(
+      '{{arcaneDuration}}',
+      arcaneDuration,
+    ),
   );
+
+  pdf = await createTitle({ pdf, title: arcanesTitle });
+
+  flowText(pdf, arcanesText.description, { style: TYPE.lead, gapAfter: 6 });
+
+  Array.from(
+    new Set([result.singleDigitArcane, ...result.arcanePairs]),
+  ).forEach((arcane) => {
+    const currentText = arcanesText.items[arcane];
+    flowHeading(pdf, currentText.title, { railFigure: `${arcane}` });
+    flowText(pdf, currentText.data);
+  });
 
   return pdf;
 }
@@ -320,75 +171,110 @@ type CreateInvertedTriangleImage = {
   pdf: jsPDF;
   invertedTriangle: string[][];
   negativeSequences: string[];
-  startHeight: number;
 };
 
+/** Each character sits in a 4 × 5 mm cell; every row is indented by half a cell. */
+const CELL = { width: 4, height: 5 } as const;
+const PANEL_PADDING = 8;
+const FIGURE_SIZE = 11;
+
+/**
+ * The triangle keeps its geometry (the name on the first row, one row of sums
+ * per step, centred on the page) and sits on an ivory panel. Negative
+ * sequences are set in bold on a gold tile. A name too long for the page
+ * scales the whole figure down.
+ */
 function createInvertedTriangleImage({
   pdf,
   invertedTriangle,
   negativeSequences,
-  startHeight,
 }: CreateInvertedTriangleImage) {
-  pdf.setFont('CenturtyGothic', 'normal');
-  pdf.setTextColor(PALETTE.black);
-  pdf.setFontSize(12);
-
-  const totalHeight = invertedTriangle.length * 5;
-
-  const name = invertedTriangle.shift();
+  const [name, ...rows] = invertedTriangle;
   const nameLength = name ? name.length : 0;
 
-  const pageWidth = pdf.internal.pageSize.getWidth() / 2;
+  const scale = Math.min(
+    1,
+    (CONTENT.width - PANEL_PADDING * 2) / Math.max(nameLength * CELL.width, 1),
+    (CONTENT.bottom - CONTENT.top - PANEL_PADDING * 2 - 6) /
+      Math.max(invertedTriangle.length * CELL.height, 1),
+  );
+  const cellWidth = CELL.width * scale;
+  const cellHeight = CELL.height * scale;
 
-  let startWidth: number = pageWidth - nameLength * 2;
+  const totalHeight = invertedTriangle.length * cellHeight;
+  const panelHeight = totalHeight + PANEL_PADDING * 2;
+  ensureSpace(pdf, panelHeight + 6);
+
+  const panelTop = getY(pdf);
+  pdf.setFillColor(PALETTE.ivory);
+  pdf.roundedRect(
+    CONTENT.left,
+    panelTop,
+    CONTENT.width,
+    panelHeight,
+    0.5,
+    0.5,
+    'F',
+  );
+
+  const pageCenter = PAGE.width / 2;
+  const rowTop = (row: number) => panelTop + PANEL_PADDING + row * cellHeight;
+
+  const drawCell = (char: string, x: number, row: number, strong: boolean) => {
+    pdf.setFont(
+      strong ? FONT.strong.family : FONT.text.family,
+      strong ? FONT.strong.style : FONT.text.style,
+    );
+    pdf.setFontSize(FIGURE_SIZE * scale);
+    const color = strong ? PALETTE.plum : PALETTE.paper.foreground;
+    const stroke = strong ? strokeWidth(FONT.strong, FIGURE_SIZE * scale) : 0;
+    pdf.setTextColor(color);
+    if (stroke) {
+      pdf.setDrawColor(color);
+      pdf.setLineWidth(stroke);
+      pdf.setLineJoin('round');
+    }
+    pdf.text(char, x + cellWidth / 2, rowTop(row) + cellHeight * 0.72, {
+      align: 'center',
+      renderingMode: stroke ? 'fillThenStroke' : 'fill',
+    });
+  };
+
+  const firstColumn = pageCenter - (nameLength * cellWidth) / 2;
+
+  let startWidth: number = firstColumn;
   if (name) {
     name.forEach((char) => {
-      pdf.text(
-        char,
-        startWidth,
-        startHeight,
-        {
-          maxWidth: 180,
-        },
-        'center',
-      );
-      startWidth += 4;
+      drawCell(char, startWidth, 0, true);
+      startWidth += cellWidth;
     });
   }
 
-  let triangleRowStartHeight = startHeight + 5;
-  invertedTriangle.forEach((triangleRow, idx) => {
-    startWidth = pageWidth - nameLength * 2 + idx * 2;
+  rows.forEach((triangleRow, idx) => {
+    startWidth = firstColumn + (idx * cellWidth) / 2;
     triangleRow.forEach((section) => {
-      if (negativeSequences.some((sequence) => section.includes(sequence))) {
-        pdf.setTextColor(PALETTE.red);
-      }
+      const isNegative = negativeSequences.some((sequence) =>
+        section.includes(sequence),
+      );
 
-      const text = section.split('');
-      text.forEach((number) => {
-        pdf.text(number, startWidth, triangleRowStartHeight, {
-          maxWidth: 180,
-        });
-        startWidth += 4;
+      section.split('').forEach((number) => {
+        if (isNegative) {
+          pdf.setFillColor(PALETTE.gold);
+          pdf.rect(
+            startWidth,
+            rowTop(idx + 1) + cellHeight * 0.08,
+            cellWidth,
+            cellHeight * 0.84,
+            'F',
+          );
+        }
+        drawCell(number, startWidth, idx + 1, isNegative);
+        startWidth += cellWidth;
       });
-      pdf.setTextColor(PALETTE.black);
     });
-    triangleRowStartHeight += 5;
   });
 
-  pdf.autoTable({
-    startY: startHeight + totalHeight + 5,
-    headStyles: {
-      cellPadding: 1,
-      textColor: PALETTE.black,
-      font: 'CenturyGothic',
-      fontStyle: 'normal',
-      fontSize: 10,
-    },
-    theme: 'plain',
-    tableWidth: 180,
-    margin: { top: TOP_MARGIN },
-  });
+  moveY(pdf, panelHeight + 6);
 
   return pdf;
 }

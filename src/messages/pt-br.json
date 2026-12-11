@@ -24,7 +24,8 @@
     "birthDate": "Data de Nascimento",
     "enterFullName": "Digite seu nome completo de nascimento",
     "revealNumbers": "Descubra GRÁTIS",
-    "discoverDestiny": "Descubra como o seu Número do Dia de Nascimento molda seus talentos naturais e desafios.",
+    "discoverDestiny": "Grátis e sem pagamento: preencha o formulário e receba por e-mail um documento com o seu Número do Dia de Nascimento e como ele molda seus talentos naturais e desafios.",
+    "freeLabel": "100% grátis",
     "unlockDestiny": "Desbloqueie o Seu Destino Através da",
     "numerology": "Numerologia",
     "discoverHidden": "Descubra os significados ocultos por trás dos seus números e como eles influenciam todos os aspectos da sua jornada de vida.",
@@ -54,7 +55,7 @@
     "calculateNow": "Calcular Agora",
     "bookNow": "Agendar Agora",
     "needCustom": "Precisa de Algo Personalizado?",
-    "customDescription": "Oferecemos serviços numerológicos sob medida para atender às suas perguntas e necessidades específicas.",
+    "customDescription": "Oferecemos serviços numerológicos sob medida para atender às suas perguntas e necessidades específicas. Também fazemos numerologia para negócios e empresas: análise do nome, datas de lançamento e compatibilidade da equipe.",
     "contactCustom": "Contate-nos para Serviços Personalizados",
     "mostPopular": "Mais Popular",
     "session": "sessão",
@@ -98,7 +99,8 @@
     "about": "Sobre",
     "contact": "Contato",
     "qa": "Perguntas",
-    "bookReading": "Agendar Leitura"
+    "bookReading": "Agendar Leitura",
+    "followUs": "Siga-nos"
   },
   "testimonials": {
     "locale": "pt_br",
@@ -363,5 +365,78 @@
     "title": "Erro",
     "description": "Algo deu errado. Por favor, tente novamente.",
     "button": "Voltar"
+  },
+  "numbers": {
+    "label": "Mapa da Vida",
+    "title": "Os 16 números do Mapa da Vida",
+    "lead": "O seu mapa numerológico completo inclui 16 números que são parte essencial de quem você é.",
+    "previous": "Números anteriores",
+    "next": "Próximos números",
+    "items": [
+      {
+        "name": "Número de Motivação",
+        "text": "Representa os seus desejos mais profundos: o que impulsiona você e o que faz você se sentir realizado."
+      },
+      {
+        "name": "Número de Expressão",
+        "text": "Revela como você se apresenta ao mundo e interage socialmente."
+      },
+      {
+        "name": "Número de Impressão",
+        "text": "Mostra a sua autoimagem e como as pessoas percebem você."
+      },
+      {
+        "name": "Número do Dia Natalício",
+        "text": "A energia específica do seu dia de nascimento, indicando talentos naturais e desafios."
+      },
+      {
+        "name": "Número do Talento Oculto",
+        "text": "Características e habilidades latentes que podem ser desenvolvidas."
+      },
+      {
+        "name": "Número de Vibração Conjugal",
+        "text": "A energia que governa os seus relacionamentos amorosos e como você lida com o amor."
+      },
+      {
+        "name": "Tendência Oculta",
+        "text": "Revela desejos trazidos de vidas passadas que podem dominar as nossas atitudes se não os reconhecermos."
+      },
+      {
+        "name": "Resposta Subconsciente",
+        "text": "Como você reage instintivamente a desafios e eventos imprevistos."
+      },
+      {
+        "name": "Número do Destino",
+        "text": "Também conhecido como caminho da vida, descreve os obstáculos e as oportunidades que você encontra ao longo dela."
+      },
+      {
+        "name": "Número da Missão",
+        "text": "O propósito maior da sua existência e as tarefas e aprendizados que você veio experimentar."
+      },
+      {
+        "name": "Dívidas e Lições Kármicas",
+        "text": "Habilidades e experiências que foram negligenciadas em vidas passadas e que você precisa desenvolver nesta encarnação."
+      },
+      {
+        "name": "Ciclos de Vida e Desafios",
+        "text": "As três fases principais da sua jornada (juventude, maturidade e velhice), cada uma com aprendizados e energias específicas."
+      },
+      {
+        "name": "Análise de Momentos",
+        "text": "Períodos decisivos na sua trajetória, que trazem mudanças e transformações significativas."
+      },
+      {
+        "name": "Triângulo Invertido da Vida",
+        "text": "Revela padrões vibracionais desafiadores e como lidar com eles para evitar bloqueios energéticos."
+      },
+      {
+        "name": "Anos Pessoais: próximos 9 anos",
+        "text": "As energias anuais que influenciam a sua vida, descritas para os próximos 9 anos."
+      },
+      {
+        "name": "Orientação Energética Mensal e Diária",
+        "text": "Direção energética detalhada para cada mês e cada dia, com previsões para 1 ano."
+      }
+    ]
   }
 }

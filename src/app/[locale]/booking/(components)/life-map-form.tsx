@@ -59,22 +59,22 @@ export default function LifeMapForm() {
   return (
     <CardContent>
       <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-          <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-            <FormField
-              control={form.control}
-              name="fullName"
-              render={({ field }) => (
-                <FormItem className="flex flex-col">
-                  <FormLabel>{t('name.label')}</FormLabel>
-                  <FormControl>
-                    <Input placeholder={t('name.placeholder')} {...field} />
-                  </FormControl>
-                  <FormDescription>{t('name.description')}</FormDescription>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5">
+          <FormField
+            control={form.control}
+            name="fullName"
+            render={({ field }) => (
+              <FormItem className="flex flex-col">
+                <FormLabel>{t('name.label')}</FormLabel>
+                <FormControl>
+                  <Input placeholder={t('name.placeholder')} {...field} />
+                </FormControl>
+                <FormDescription>{t('name.description')}</FormDescription>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+          <div className="grid grid-cols-1 gap-x-(--grid-gap) gap-y-5 md:grid-cols-2">
             <FormField
               control={form.control}
               name="birthday"
@@ -91,41 +91,31 @@ export default function LifeMapForm() {
                 </FormItem>
               )}
             />
+            <FormField
+              control={form.control}
+              name="email"
+              render={({ field }) => (
+                <FormItem className="flex flex-col">
+                  <FormLabel>{t('email.label')}</FormLabel>
+                  <FormControl>
+                    <Input
+                      placeholder={t('email.placeholder')}
+                      {...field}
+                      type="email"
+                    />
+                  </FormControl>
+                  <FormDescription>{t('email.description')}</FormDescription>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
           </div>
 
-          <FormField
-            control={form.control}
-            name="email"
-            render={({ field }) => (
-              <FormItem className="flex flex-col">
-                <FormLabel>{t('email.label')}</FormLabel>
-                <FormControl>
-                  <Input
-                    placeholder={t('email.placeholder')}
-                    {...field}
-                    type="email"
-                  />
-                </FormControl>
-                <FormDescription>{t('email.description')}</FormDescription>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-
-          <div className="flex justify-between pt-4">
-            <Button
-              type="button"
-              variant="outline"
-              onClick={handleBack}
-              className="border-indigo-600 text-indigo-600 hover:bg-indigo-50 dark:border-indigo-400 dark:text-indigo-400 dark:hover:bg-indigo-950"
-            >
+          <div className="flex gap-(--grid-gap) pt-2">
+            <Button type="button" variant="outline" onClick={handleBack}>
               {t('back')}
             </Button>
-            <Button
-              isLoading={isLoading}
-              type="submit"
-              className="bg-indigo-600 text-white hover:bg-indigo-700"
-            >
+            <Button isLoading={isLoading} type="submit" className="grow">
               {t('continueToPayment')}
             </Button>
           </div>

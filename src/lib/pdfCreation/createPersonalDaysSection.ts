@@ -4,12 +4,21 @@ import { getMonthString } from '@/lib/date';
 import { getPersonalDays } from '@/lib/numerology/numbers';
 
 import {
+  BODY,
+  CONTENT,
   createTitle,
-  NEW_PAGE_START_HEIGHT,
+  drawLines,
+  ensureSpace,
+  flowHeading,
+  flowText,
+  getY,
+  hairline,
   PALETTE,
-  START_HEIGHT,
-  START_WIDTH,
-  TOP_MARGIN,
+  RAIL,
+  resize,
+  setY,
+  TextStyle,
+  TYPE,
 } from './base';
 
 type TextItem = {
@@ -49,26 +58,9 @@ export async function createPersonalDaysSection({
     ).default as typeof personalDatesExtraContentBase) ??
     personalDatesExtraContentBase;
 
-  pdf = await createTitle({
-    pdf,
-    title: title,
-    startHeight: NEW_PAGE_START_HEIGHT,
-  });
+  pdf = await createTitle({ pdf, title });
 
-  pdf.autoTable({
-    head: [[text.description]],
-    startY: (pdf.lastAutoTable.finalY ?? 0) + 10,
-    headStyles: {
-      cellPadding: 1,
-      textColor: PALETTE.black,
-      font: 'CenturyGothic',
-      fontStyle: 'normal',
-      fontSize: 10,
-    },
-    theme: 'plain',
-    tableWidth: 180,
-    margin: { top: TOP_MARGIN },
-  });
+  flowText(pdf, text.description, { style: TYPE.lead, gapAfter: 6 });
 
   const invertedMatrix = invertMatrix({
     matrix: results.map((result) => ({
@@ -76,108 +68,107 @@ export async function createPersonalDaysSection({
     })),
   });
 
-  pdf.autoTable({
-    head: [
-      [personalDatesExtraContent.month, ...getMonths(results, locale)],
-      [
-        personalDatesExtraContent.monthPersonal,
-        ...results.map((result) => result.monthNumber),
-      ],
-    ],
-    body: [
-      [personalDatesExtraContent.day],
-      ...invertedMatrix.map((row, idx) => [
-        idx + 1,
-        ...row.map((item) => `${item}`),
-      ]),
-    ],
-    startY: (pdf.lastAutoTable.finalY ?? START_HEIGHT) + 2,
-    headStyles: {
-      cellPadding: 1,
-      textColor: PALETTE.black,
-      font: 'CenturyGothic',
-      halign: 'center',
-      fontSize: 10,
-      fontStyle: 'normal',
+  // Hairline table: the row labels sit in the rail, one column per month in
+  // the text column.
+  const cellStyle = resize(TYPE.body, 8.5);
+  const cellStrong = resize(TYPE.strong, 8.5);
+  const rows: TableRow[] = [
+    {
+      label: personalDatesExtraContent.month,
+      cells: getMonths(results, locale),
+      style: TYPE.label,
+      color: PALETTE.paper.brand,
+      height: 6.4,
     },
-    bodyStyles: {
-      cellPadding: 1,
-      textColor: PALETTE.black,
-      font: 'CenturyGothic',
-      halign: 'center',
-      fontSize: 10,
-      fontStyle: 'normal',
+    {
+      label: personalDatesExtraContent.monthPersonal,
+      cells: results.map((result) => `${result.monthNumber}`),
+      style: cellStrong,
+      color: PALETTE.paper.foreground,
+      height: 6.4,
     },
-    theme: 'plain',
-    tableWidth: 180,
-    margin: { top: TOP_MARGIN },
-  });
+    {
+      label: personalDatesExtraContent.day,
+      cells: [],
+      style: TYPE.label,
+      color: PALETTE.paper.brand,
+      height: 6.4,
+      strongRule: true,
+    },
+    ...invertedMatrix.map((row, idx) => ({
+      label: `${idx + 1}`,
+      labelStyle: cellStyle,
+      cells: row.map((item) => `${item}`),
+      style: cellStyle,
+      color: PALETTE.paper.foreground,
+      height: 4.8,
+    })),
+  ];
 
-  pdf.autoTable({
-    head: [],
-    startY: (pdf.lastAutoTable.finalY ?? START_HEIGHT) + 2,
-    headStyles: {
-      cellPadding: 1,
-      textColor: PALETTE.black,
-      font: 'CenturyGothic',
-      fontSize: 10,
-      fontStyle: 'normal',
-    },
-    theme: 'plain',
-    tableWidth: 180,
-    margin: { top: TOP_MARGIN },
-  });
+  // The table is kept in one piece.
+  ensureSpace(
+    pdf,
+    rows.reduce((sum, row) => sum + row.height, 0),
+  );
+
+  const cellWidth = BODY.width / Math.max(results.length, 1);
+  let y = getY(pdf);
+  for (const row of rows) {
+    hairline(
+      pdf,
+      CONTENT.left,
+      CONTENT.right,
+      y,
+      row.strongRule ? PALETTE.sand : PALETTE.paper.border,
+    );
+    const labelStyle = row.labelStyle ?? TYPE.label;
+    drawLines(
+      pdf,
+      [row.label],
+      RAIL.x,
+      y + (row.height - labelStyle.leading) / 2,
+      labelStyle,
+      row.labelStyle ? PALETTE.paper.muted : PALETTE.paper.brand,
+    );
+    row.cells.forEach((cell, idx) => {
+      drawLines(
+        pdf,
+        [cell],
+        BODY.x + idx * cellWidth,
+        y + (row.height - row.style.leading) / 2,
+        row.style,
+        row.color,
+      );
+    });
+    y += row.height;
+  }
+  hairline(pdf, CONTENT.left, CONTENT.right, y);
+  setY(pdf, y);
 
   pdf = await createTitle({
     pdf,
     title: personalDatesExtraContent.title,
-    startHeight: NEW_PAGE_START_HEIGHT,
   });
 
   for (const textItem of text.items) {
-    pdf.autoTable({
-      head: [[textItem.title]],
-      startY: (pdf.lastAutoTable.finalY ?? START_HEIGHT) + 10,
-      headStyles: {
-        cellPadding: 1,
-        textColor: PALETTE.purple,
-        font: 'CenturyGothic',
-        fontSize: 14,
-        fontStyle: 'normal',
-      },
-      theme: 'plain',
-      tableWidth: 180,
-      margin: { top: TOP_MARGIN },
-    });
-
-    pdf.autoTable({
-      head: [[textItem.data]],
-      startY: (pdf.lastAutoTable.finalY ?? START_HEIGHT) + 2,
-      headStyles: {
-        cellPadding: 1,
-        textColor: PALETTE.black,
-        font: 'CenturyGothic',
-        fontStyle: 'normal',
-        fontSize: 10,
-      },
-      pageBreak: 'auto',
-      theme: 'plain',
-      tableWidth: 180,
-      margin: { top: TOP_MARGIN },
-    });
+    flowHeading(pdf, textItem.title);
+    flowText(pdf, textItem.data);
   }
-
-  pdf.setDrawColor(PALETTE.purple);
-  pdf.setLineWidth(0.7);
-  pdf.line(
-    START_WIDTH,
-    (pdf.lastAutoTable.finalY ?? START_HEIGHT) + 5,
-    190,
-    (pdf.lastAutoTable.finalY ?? START_HEIGHT) + 5,
-  );
 
   return pdf;
 }
+
+type TableRow = {
+  label: string;
+  /** Day rows set their label as a figure, not as an uppercase label. */
+  labelStyle?: TextStyle;
+  cells: string[];
+  style: TextStyle;
+  color: string;
+  height: number;
+  /** Sand rule above the row (separates the head from the days). */
+  strongRule?: boolean;
+};
 
 const getMonths = (
   data: {
@@ -198,7 +189,7 @@ type MatrixArgs = {
 
 const invertMatrix = ({ matrix }: MatrixArgs) => {
   const inverted = matrix[0].days.map((_, index) =>
-    matrix.map((row) => row.days[index] ?? '⠀⠀⠀'),
+    matrix.map((row) => row.days[index] ?? ''),
   );
   return inverted;
 };

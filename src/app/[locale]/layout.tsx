@@ -8,6 +8,7 @@ import { Header } from '(components)/header';
 import { getCurrency } from '@/actions/changeCurrency';
 import { getProducts } from '@/actions/eduzz/getProducts';
 import { CurrencyProvider } from '@/app/(components)/currency/provider';
+import { LifeMapBuyBar } from '@/components/brand/life-map-offer';
 import { routing } from '@/i18n/routing';
 
 import { BookingProvider } from './booking/(components)/context';
@@ -41,10 +42,11 @@ export default async function Layout({
     <NextIntlClientProvider messages={messages}>
       <BookingProvider products={products}>
         <CurrencyProvider baseCurrency={currency}>
-          <div className="flex min-h-screen flex-col bg-linear-to-b from-purple-50 to-indigo-50 dark:from-gray-900 dark:to-indigo-950">
+          <div className="flex min-h-screen flex-col">
             <Header />
-            <main className="flex grow px-4 py-8 md:py-16">{children}</main>
+            <main className="flex grow flex-col">{children}</main>
             <Footer />
+            <LifeMapBuyBar />
           </div>
         </CurrencyProvider>
       </BookingProvider>

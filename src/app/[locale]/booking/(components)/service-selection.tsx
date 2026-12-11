@@ -13,22 +13,22 @@ export default function ServiceSelection() {
   const { selectedProduct, handleProductSelection, products } = useBooking();
 
   return (
-    <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+    <div className="flex flex-col gap-3">
       {products.map((product, index) => (
         <Card
           key={product.id}
           className={cn(
-            'cursor-pointer transition-all hover:shadow-md',
+            'hover:border-brand cursor-pointer transition-colors',
             selectedProduct?.id === product.id
-              ? 'ring-opacity-50 border-indigo-500 ring-2 ring-indigo-500'
-              : 'border-gray-200 dark:border-gray-700',
+              ? 'border-brand ring-ring ring-1'
+              : 'border-border',
           )}
           onClick={() => handleProductSelection(product.id)}
           id={`nzi12j_${index}`}
         >
-          <CardHeader className="pb-2" id={`wl3b9m_${index}`}>
+          <CardHeader className="p-5 pb-2" id={`wl3b9m_${index}`}>
             <CardTitle
-              className="flex items-start justify-between"
+              className="subhead flex items-start justify-between gap-6"
               id={`yeps0e_${index}`}
             >
               <span id={`sbhdks_${index}`} className="w-1/2">
@@ -37,34 +37,34 @@ export default function ServiceSelection() {
               <div className="flex flex-col items-end">
                 {product.maxInstallments && product.installmentsPrice ? (
                   <div className="flex flex-col">
-                    <span className="items-baseline text-end text-sm font-normal text-gray-500 dark:text-gray-400">
+                    <span className="items-baseline text-end text-body-sm font-normal text-muted-foreground">
                       {tServices.rich('installmentPrice', {
                         installmentsPrice: product.installmentsPrice,
                         maxInstallments: product.maxInstallments,
                         big: (chunks) => (
-                          <span className="text-base font-semibold text-indigo-600 dark:text-indigo-400">
+                          <span className="text-body font-semibold text-brand">
                             {chunks}
                           </span>
                         ),
                       })}
                     </span>
-                    <span className="text-end text-sm font-normal text-gray-500 dark:text-gray-400">
+                    <span className="text-end text-body-sm font-normal text-muted-foreground">
                       {tServices('fullPrice', {
                         price: product.price,
                       })}
                     </span>
                   </div>
                 ) : (
-                  <span className="text-base font-semibold text-indigo-600 dark:text-indigo-400">
+                  <span className="text-body font-semibold text-brand">
                     {product.price}
                   </span>
                 )}
               </div>
             </CardTitle>
           </CardHeader>
-          <CardContent id={`2sac82_${index}`}>
+          <CardContent className="p-5 pt-0" id={`2sac82_${index}`}>
             <p
-              className="text-gray-600 dark:text-gray-300"
+              className="text-muted-foreground text-body-sm"
               id={`qht1gy_${index}`}
             >
               {product.description}

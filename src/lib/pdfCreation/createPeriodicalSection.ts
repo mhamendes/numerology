@@ -2,14 +2,7 @@ import { jsPDF } from 'jspdf';
 
 import { AllPossibleNumbers } from '@/lib/numerology/types';
 
-import {
-  createTitle,
-  NEW_PAGE_START_HEIGHT,
-  PALETTE,
-  START_HEIGHT,
-  START_WIDTH,
-  TOP_MARGIN,
-} from './base';
+import { createTitle, flowHeading, flowText, PaintingKey, TYPE } from './base';
 
 type TextItem<T extends AllPossibleNumbers> = {
   title: string;
@@ -25,6 +18,7 @@ type Text<T extends AllPossibleNumbers> = {
 type CreateSectionArgs<T extends AllPossibleNumbers> = {
   pdf: jsPDF;
   title: string;
+  painting?: PaintingKey;
   results: {
     number: T;
     start: number;
@@ -37,6 +31,7 @@ type CreateSectionArgs<T extends AllPossibleNumbers> = {
 export async function createPeriodicalSection<T extends AllPossibleNumbers>({
   pdf,
   title,
+  painting,
   results,
   text,
   locale,
@@ -50,26 +45,9 @@ export async function createPeriodicalSection<T extends AllPossibleNumbers>({
     ).default as typeof periodicalExtraContentBase) ??
     periodicalExtraContentBase;
 
-  pdf = await createTitle({
-    pdf,
-    title: title,
-    startHeight: NEW_PAGE_START_HEIGHT,
-  });
+  pdf = await createTitle({ pdf, title, painting });
 
-  pdf.autoTable({
-    head: [[text.description]],
-    startY: (pdf.lastAutoTable.finalY ?? START_HEIGHT) + 10,
-    headStyles: {
-      cellPadding: 1,
-      textColor: PALETTE.black,
-      font: 'CenturyGothic',
-      fontStyle: 'normal',
-      fontSize: 10,
-    },
-    theme: 'plain',
-    tableWidth: 180,
-    margin: { top: TOP_MARGIN },
-  });
+  flowText(pdf, text.description, { style: TYPE.lead, gapAfter: 6 });
 
   for (let i = 0; i < text.sections.length; i++) {
     const section = text.sections[i];
@@ -86,56 +64,18 @@ export async function createPeriodicalSection<T extends AllPossibleNumbers>({
           result.end.toString(),
         )
       : periodicalExtraContent.endText2;
-    pdf.autoTable({
-      head: [
-        [
-          periodicalExtraContent.head1
-            .replace('{{title}}', section.title)
-            .replace('{{number}}', result.number.toString())
-            .replace('{{start}}', result.start.toString())
-            .replace('{{endText}}', endText),
-        ],
-      ],
-      startY: (pdf.lastAutoTable.finalY ?? START_HEIGHT) + 2,
-      headStyles: {
-        cellPadding: 1,
-        textColor: PALETTE.purple,
-        font: 'CenturyGothic',
-        fontSize: 14,
-        fontStyle: 'normal',
-      },
-      theme: 'plain',
-      tableWidth: 180,
 
-      margin: { top: TOP_MARGIN },
-    });
-
-    pdf.autoTable({
-      head: [[item]],
-      startY: (pdf.lastAutoTable.finalY ?? START_HEIGHT) + 2,
-      headStyles: {
-        cellPadding: 1,
-        textColor: PALETTE.black,
-        font: 'CenturyGothic',
-        fontStyle: 'normal',
-        fontSize: 10,
-      },
-      pageBreak: 'auto',
-      theme: 'plain',
-      tableWidth: 180,
-
-      margin: { top: TOP_MARGIN },
-    });
+    flowHeading(
+      pdf,
+      periodicalExtraContent.head1
+        .replace('{{title}}', section.title)
+        .replace('{{number}}', result.number.toString())
+        .replace('{{start}}', result.start.toString())
+        .replace('{{endText}}', endText),
+      { railFigure: result.number.toString() },
+    );
+    flowText(pdf, item);
   }
-
-  pdf.setDrawColor(PALETTE.purple);
-  pdf.setLineWidth(0.7);
-  pdf.line(
-    START_WIDTH,
-    (pdf.lastAutoTable.finalY ?? START_HEIGHT) + 5,
-    190,
-    (pdf.lastAutoTable.finalY ?? START_HEIGHT) + 5,
-  );
 
   return pdf;
 }

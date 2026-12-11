@@ -1,5 +1,6 @@
 'use client';
 
+import { CheckIcon } from 'lucide-react';
 import { useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import React from 'react';
@@ -8,6 +9,13 @@ import { cn } from '@/lib/utils';
 
 import { useBooking } from './(components)/context';
 
+const two = (value: number) => String(value).padStart(2, '0');
+
+/**
+ * Booking flow. One screen, no page opener: the title and the list of steps
+ * stay on columns 1–5 and the current step sits on columns 7–12, so the whole
+ * step is visible without scrolling on a desktop screen.
+ */
 export default function Layout({ children }: { children: React.ReactNode }) {
   const t = useTranslations('booking');
   const searchParams = useSearchParams();
@@ -28,115 +36,88 @@ export default function Layout({ children }: { children: React.ReactNode }) {
     return t('bookYourReading');
   }
 
+  const steps = [
+    t('selectService'),
+    t('yourDetails'),
+    t('payment'),
+    t('confirmation'),
+  ];
+  const current = isLastStep ? steps.length : Math.min(step, steps.length);
+
   return (
-    <div className="w-full">
-      <div className="mx-auto max-w-4xl">
-        <div className="mb-12 text-center">
-          <h2 className="mb-4 text-3xl font-bold text-indigo-800 md:text-4xl dark:text-indigo-300">
-            {getTitle()}
-          </h2>
-          <p className="mx-auto max-w-3xl text-lg text-gray-600 dark:text-gray-300">
-            {t('bookingDescription')}
-          </p>
-        </div>
+    <div className="wrap grid-12 gap-y-8 py-8 md:py-12 lg:min-h-[calc(100svh-4.5rem)] lg:content-start lg:py-16">
+      <aside className="col-span-full flex flex-col items-start gap-4 lg:sticky lg:top-28 lg:col-span-5 lg:gap-5">
+        <span className="macron" aria-hidden="true" />
+        <h1 className="text-display-md">{getTitle()}</h1>
+        <p className="text-muted-foreground hidden lg:block">
+          {t('bookingDescription')}
+        </p>
 
-        <div className="mb-10">
-          <div className="mb-6 flex items-center justify-between">
+        {/* Progress: one line that fills as the steps are completed. */}
+        <div className="mt-2 w-full lg:mt-4">
+          <div
+            className="bg-border relative h-0.5 w-full"
+            role="progressbar"
+            aria-valuemin={1}
+            aria-valuemax={steps.length}
+            aria-valuenow={current}
+            aria-valuetext={steps[current - 1]}
+          >
             <div
-              className={cn(
-                'hidden items-center lg:flex',
-                step === 1 && !isLastStep ? 'flex' : 'hidden',
-              )}
-            >
-              <div
-                className={cn(
-                  'flex h-10 w-10 items-center justify-center rounded-full',
-                  isLastStep || step >= 1
-                    ? 'bg-indigo-600 text-white'
-                    : 'bg-gray-200 text-gray-500 dark:bg-gray-700 dark:text-gray-400',
-                )}
-              >
-                1
-              </div>
-              <div className="ml-3">
-                <p className="font-medium text-indigo-700 dark:text-indigo-300">
-                  {t('selectService')}
-                </p>
-              </div>
-            </div>
-            <div className="hidden h-0.5 w-16 bg-gray-200 lg:block dark:bg-gray-700" />
-            <div
-              className={cn(
-                'hidden items-center lg:flex',
-                step === 2 && !isLastStep ? 'flex' : 'hidden',
-              )}
-            >
-              <div
-                className={cn(
-                  'flex h-10 w-10 items-center justify-center rounded-full',
-                  isLastStep || step >= 2
-                    ? 'bg-indigo-600 text-white'
-                    : 'bg-gray-200 text-gray-500 dark:bg-gray-700 dark:text-gray-400',
-                )}
-              >
-                2
-              </div>
-              <div className="ml-3">
-                <p className="font-medium text-indigo-700 dark:text-indigo-300">
-                  {t('yourDetails')}
-                </p>
-              </div>
-            </div>
-            <div className="hidden h-0.5 w-16 bg-gray-200 lg:block dark:bg-gray-700" />
-            <div
-              className={cn(
-                'hidden items-center lg:flex',
-                step === 3 && !isLastStep ? 'flex' : 'hidden',
-              )}
-            >
-              <div
-                className={cn(
-                  'flex h-10 w-10 items-center justify-center rounded-full',
-                  isLastStep || step >= 3
-                    ? 'bg-indigo-600 text-white'
-                    : 'bg-gray-200 text-gray-500 dark:bg-gray-700 dark:text-gray-400',
-                )}
-              >
-                3
-              </div>
-              <div className="ml-3">
-                <p className="font-medium text-indigo-700 dark:text-indigo-300">
-                  {t('payment')}
-                </p>
-              </div>
-            </div>
-            <div className="hidden h-0.5 w-16 bg-gray-200 lg:block dark:bg-gray-700" />
-            <div
-              className={cn(
-                'hidden items-center lg:flex',
-                isLastStep ? 'flex' : 'hidden',
-              )}
-            >
-              <div
-                className={cn(
-                  'flex h-10 w-10 items-center justify-center rounded-full',
-                  isLastStep
-                    ? 'bg-indigo-600 text-white'
-                    : 'bg-gray-200 text-gray-500 dark:bg-gray-700 dark:text-gray-400',
-                )}
-              >
-                4
-              </div>
-              <div className="ml-3">
-                <p className="font-medium text-indigo-700 dark:text-indigo-300">
-                  {t('confirmation')}
-                </p>
-              </div>
-            </div>
+              className="bg-brand absolute inset-y-0 left-0 transition-[width] duration-700 ease-out"
+              style={{ width: `${(current / steps.length) * 100}%` }}
+            />
           </div>
-        </div>
 
-        {children}
+          {/* Small screens: only the current step. */}
+          <p className="label mt-3 lg:hidden">
+            {two(current)}° / {two(steps.length)}° · {steps[current - 1]}
+          </p>
+
+          <ol className="hidden lg:block">
+            {steps.map((name, index) => {
+              const number = index + 1;
+              const isDone = number < current;
+              const isCurrent = number === current;
+              return (
+                <li
+                  key={name}
+                  aria-current={isCurrent ? 'step' : undefined}
+                  className={cn(
+                    'border-border flex items-center gap-4 border-b py-3 font-mono text-label tracking-[0.14em] uppercase transition-colors duration-500',
+                    isCurrent
+                      ? 'text-foreground'
+                      : isDone
+                        ? 'text-brand'
+                        : 'text-muted-foreground/60',
+                  )}
+                >
+                  <span className="w-8 shrink-0">{two(number)}°</span>
+                  <span className="grow">{name}</span>
+                  {isDone ? (
+                    <CheckIcon
+                      className="animate-step-in size-4"
+                      aria-hidden="true"
+                    />
+                  ) : null}
+                  {isCurrent ? (
+                    <span
+                      className="bg-brand animate-step-in size-2 rounded-full"
+                      aria-hidden="true"
+                    />
+                  ) : null}
+                </li>
+              );
+            })}
+          </ol>
+        </div>
+      </aside>
+
+      <div className="col-span-full lg:col-span-6 lg:col-start-7">
+        {/* The key restarts the entrance animation whenever the step changes. */}
+        <div key={`${current}-${productId ?? ''}`} className="animate-step-in">
+          {children}
+        </div>
       </div>
     </div>
   );

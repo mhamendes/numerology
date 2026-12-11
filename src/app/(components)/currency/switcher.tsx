@@ -11,6 +11,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import { cn } from '@/lib/utils';
 
 import { useCurrency } from './provider';
 
@@ -32,7 +33,8 @@ const Currencies = [
   },
 ];
 
-export default function CurrencySwitcher() {
+/** `compact`: borderless, currency code only (header). */
+export default function CurrencySwitcher({ compact }: { compact?: boolean }) {
   const t = useTranslations('currencySwitcher');
   const { updateCurrency, currency, isPending } = useCurrency();
 
@@ -51,7 +53,15 @@ export default function CurrencySwitcher() {
         value={currentCurrency}
         onValueChange={updateCurrency}
       >
-        <SelectTrigger className="h-9 w-fit gap-2 border-indigo-200 dark:border-indigo-800">
+        <SelectTrigger
+          aria-label={t('label')}
+          className={cn(
+            'h-9 w-fit gap-1.5 bg-transparent',
+            compact
+              ? 'border-0 px-2 font-mono text-label tracking-[0.14em] uppercase shadow-none'
+              : 'text-body-sm border-current/30 px-3',
+          )}
+        >
           <SelectValue
             placeholder={
               <div className="flex items-center gap-2 pr-2">
@@ -59,13 +69,15 @@ export default function CurrencySwitcher() {
                 {t('label')}
               </div>
             }
-          />
+          >
+            {compact && currentCurrency ? currentCurrency : undefined}
+          </SelectValue>
         </SelectTrigger>
         <SelectContent className="bg-background">
           {Currencies.map((currency) => (
             <SelectItem key={currency.label} value={currency.value}>
               <div className="flex items-center gap-2">
-                <span className="text-lg">{currency.icon}</span>
+                <span className="text-body-lg">{currency.icon}</span>
                 {currency.label}
               </div>
             </SelectItem>

@@ -24,7 +24,8 @@
     "birthDate": "Birth Date",
     "enterFullName": "Enter your full birth name",
     "revealNumbers": "Find Out FREE",
-    "discoverDestiny": "Explore how your Birth Day Number shapes your natural talents and obstacles.",
+    "discoverDestiny": "Free, with no payment: fill in the form and receive by email a document with your Birth Day Number and how it shapes your natural talents and obstacles.",
+    "freeLabel": "100% free",
     "unlockDestiny": "Unlock Your Destiny Through",
     "numerology": "Numerology",
     "discoverHidden": "Discover the hidden meanings behind your numbers and how they influence every aspect of your life journey.",
@@ -54,7 +55,7 @@
     "calculateNow": "Calculate Now",
     "bookNow": "Book Now",
     "needCustom": "Need Something Custom?",
-    "customDescription": "We offer tailored numerology services to address your specific questions and needs.",
+    "customDescription": "We offer tailored numerology services to address your specific questions and needs. We also do numerology for businesses and companies: name analysis, launch dates and team compatibility.",
     "contactCustom": "Contact Us for Custom Services",
     "mostPopular": "Most Popular",
     "session": "session",
@@ -98,7 +99,8 @@
     "about": "About",
     "contact": "Contact",
     "qa": "Q&A",
-    "bookReading": "Book a Reading"
+    "bookReading": "Book a Reading",
+    "followUs": "Follow us"
   },
   "testimonials": {
     "locale": "en",
@@ -363,5 +365,78 @@
     "title": "Error",
     "description": "Something went wrong. Please try again.",
     "button": "Go back"
+  },
+  "numbers": {
+    "label": "Life Map",
+    "title": "The 16 numbers of the Life Map",
+    "lead": "Your complete numerology map includes 16 numbers that are an essential part of who you are.",
+    "previous": "Previous numbers",
+    "next": "Next numbers",
+    "items": [
+      {
+        "name": "Motivation Number",
+        "text": "Represents your deepest desires: what drives you and what makes you feel fulfilled."
+      },
+      {
+        "name": "Expression Number",
+        "text": "Reveals how you present yourself to the world and interact with others."
+      },
+      {
+        "name": "Impression Number",
+        "text": "Shows your self-image and how other people perceive you."
+      },
+      {
+        "name": "Birth Day Number",
+        "text": "The specific energy of the day you were born, pointing to natural talents and challenges."
+      },
+      {
+        "name": "Hidden Talent Number",
+        "text": "Latent traits and abilities that can be developed."
+      },
+      {
+        "name": "Conjugal Vibration Number",
+        "text": "The energy that governs your romantic relationships and how you deal with love."
+      },
+      {
+        "name": "Hidden Tendency",
+        "text": "Reveals desires carried over from past lives that can dominate our attitudes if we do not recognise them."
+      },
+      {
+        "name": "Subconscious Response",
+        "text": "How you react instinctively to challenges and unforeseen events."
+      },
+      {
+        "name": "Destiny Number",
+        "text": "Also known as the life path, it describes the obstacles and opportunities you meet along the way."
+      },
+      {
+        "name": "Mission Number",
+        "text": "The greater purpose of your existence and the tasks and lessons you came to experience."
+      },
+      {
+        "name": "Karmic Debts and Lessons",
+        "text": "Abilities and experiences that were neglected in past lives and that you need to develop in this one."
+      },
+      {
+        "name": "Life Cycles and Challenges",
+        "text": "The three main phases of your journey (youth, maturity and old age), each with its own lessons and energies."
+      },
+      {
+        "name": "Analysis of Moments",
+        "text": "Decisive periods in your path that bring significant change and transformation."
+      },
+      {
+        "name": "Inverted Triangle of Life",
+        "text": "Reveals challenging vibrational patterns and how to deal with them to avoid energy blocks."
+      },
+      {
+        "name": "Personal Years: the next 9 years",
+        "text": "The yearly energies that influence your life, described for the next 9 years."
+      },
+      {
+        "name": "Monthly and Daily Energy Guidance",
+        "text": "Detailed energetic direction for each month and each day, with forecasts for 1 year."
+      }
+    ]
   }
 }

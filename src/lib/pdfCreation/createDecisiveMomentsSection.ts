@@ -36,6 +36,7 @@ export async function createDecisiveMomentsSection({
   pdf = await createPeriodicalSection({
     pdf,
     title: title,
+    painting: 'decisiveMoments',
     results: [
       {
         number: result.first.number,
